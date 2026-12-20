@@ -1,0 +1,39 @@
+---
+import Page from "../layouts/Page.astro";
+import Arrow from "../components/Arrow.astro";
+import { base, labels } from "../config";
+---
+
+<Page missing>
+  <main id="content">
+    <p class="mono">404</p>
+    <h1>{labels.notFound}</h1>
+    <a href={base}>
+      <Arrow direction="left" />
+      {labels.back}
+    </a>
+  </main>
+</Page>
+<style>
+  main {
+    margin-block: auto;
+    padding-block: 4rem;
+  }
+  h1 {
+    font-size: clamp(3rem, 9vw, 11rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+    margin-block: 0.25em 0.45em;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 44px;
+  }
+  a :global(svg) {
+    color: var(--accent);
+    font-size: 1.5em;
+  }
+</style>

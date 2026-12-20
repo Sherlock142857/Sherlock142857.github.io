@@ -1,5 +1,6 @@
-node_modules
 dist
-dist-ssr
+.astro
 package-lock.json
-public/assets
+test-results
+playwright-report
+.local

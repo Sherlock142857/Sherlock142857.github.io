@@ -1,40 +1,44 @@
 {
-  "name": "personal-website",
+  "name": "zening-xuan",
   "private": true,
-  "version": "0.1.0",
   "type": "module",
-  "description": "Editorial, typography-driven personal website inspired by the interaction model of Obys Agency.",
+  "engines": {
+    "node": ">=24.16",
+    "npm": ">=10"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -b",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "assets": "node scripts/generate-placeholders.mjs"
+    "check": "npm run format:check && npm run lint && npm run typecheck",
+    "test": "npm run build && playwright test",
+    "test:browser": "playwright test"
   },
   "dependencies": {
-    "@fontsource/instrument-sans": "^5.3.0",
-    "@fontsource/inter": "^5.1.0",
-    "@fontsource/space-grotesk": "^5.1.0",
-    "gsap": "^3.12.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@fontsource-variable/inter": "^5.3.2",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@eslint/js": "^9.15.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "eslint": "^9.15.0",
-    "eslint-plugin-react-hooks": "^5.1.0",
-    "eslint-plugin-react-refresh": "^0.4.14",
-    "globals": "^15.12.0",
-    "prettier": "^3.4.1",
-    "typescript": "~5.6.3",
-    "typescript-eslint": "^8.15.0",
-    "vite": "^5.4.11"
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.6.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0"
+    }
   }
 }

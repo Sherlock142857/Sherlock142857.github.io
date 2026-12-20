@@ -1,4 +1,6 @@
 {
-  "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "types": ["node", "astro/client"] },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [".local", "dist", "node_modules", "test-results", "playwright-report"]
 }

@@ -1,0 +1,139 @@
+---
+import { base, features, site } from "../config";
+import Arrow from "./Arrow.astro";
+---
+
+<header class="masthead">
+  <a class="signature" href={base}>
+    <img width="48" height="48" src={base + "mark.svg"} alt="" />
+    {site.name}
+  </a>
+  <p class="bio">
+    {site.role}
+    <br />
+    {site.school}
+  </p>
+  <p class="location">
+    {site.location}
+    {features.clock && <time data-zone={site.timeZone}></time>}
+  </p>
+  <a class="contact" href={site.contact.href}>
+    {site.contact.label} <Arrow />
+  </a>
+</header>
+<script>
+  const clock = document.querySelector<HTMLTimeElement>("time[data-zone]");
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: clock.dataset.zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const tick = () => {
+      if (!document.hidden) clock.textContent = formatter.format(new Date());
+    };
+    tick();
+    setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+  }
+</script>
+<style>
+  .masthead {
+    display: grid;
+    grid-template-columns: 36fr 30fr 24fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: clamp(1.55rem, 3.7vh, 3.5rem);
+    font-size: clamp(0.875rem, 1.1vw, 1.125rem);
+    line-height: 1.26;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    border-bottom: 1px solid var(--rule);
+  }
+  .signature,
+  .contact {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+  }
+  .signature {
+    gap: 0.38em;
+    font-size: clamp(1.625rem, 2.25vw, 2.625rem);
+    font-weight: 590;
+    letter-spacing: -0.038em;
+  }
+  .signature img {
+    width: 1.43em;
+    height: 1.43em;
+    transition: transform var(--reveal) var(--ease);
+  }
+  .signature:hover img {
+    transform: rotate(45deg);
+  }
+  time {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.26em;
+  }
+  .contact {
+    gap: 0.25em;
+    justify-self: end;
+    font-size: 1.12em;
+    letter-spacing: -0.04em;
+  }
+  .contact :global(svg) {
+    font-size: 1.25em;
+  }
+  @media (max-width: 760px) {
+    .masthead {
+      grid-template-columns: 1fr auto;
+      row-gap: 1.125rem;
+      padding-block: 1rem 1.25rem;
+    }
+    .contact {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .bio,
+    .location {
+      font-size: 0.8125rem;
+    }
+    .location {
+      text-align: right;
+    }
+  }
+  @media (max-width: 370px) {
+    .masthead {
+      column-gap: 0.4rem;
+    }
+    .signature {
+      font-size: 1.375rem;
+    }
+    .bio,
+    .location {
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-height: 520px) and (min-width: 540px) {
+    .masthead {
+      padding-block: 0.65rem;
+      grid-template-columns: 1fr auto auto;
+      gap: 1.35rem;
+    }
+    .contact {
+      grid-column: 3;
+    }
+    .location {
+      display: none;
+    }
+    .signature {
+      font-size: 1.4rem;
+    }
+    .bio {
+      font-size: 0.75rem;
+    }
+  }
+</style>

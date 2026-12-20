@@ -1,0 +1,46 @@
+---
+import type { Section } from "../config/types";
+import Photo from "./Photo.astro";
+import { labels } from "../config";
+interface Props {
+  items: NonNullable<Section["gallery"]>;
+}
+const { items } = Astro.props;
+---
+
+<div class="gallery">
+  {items.map((item, i) => (
+    <figure
+      class:list={{
+        wide: items.length % 2 === 1 && i === 0,
+        portrait: item.src.height >= item.src.width,
+      }}
+    >
+      <div class="print">
+        <Photo
+          art={item}
+          gallery
+          sizes={
+            items.length % 2 === 1 && i === 0
+              ? "(max-width:760px) 92vw, (max-width:1500px) 57vw, 840px"
+              : "(max-width:530px) 92vw, (max-width:1500px) 28vw, 420px"
+          }
+        />
+        <button class="expand" aria-label={`${labels.enlarge} ${item.caption}`} hidden>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M3 10h14M10 3v14" />
+          </svg>
+        </button>
+      </div>
+      <figcaption>{item.caption}</figcaption>
+    </figure>
+  ))}
+</div>

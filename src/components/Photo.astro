@@ -1,0 +1,35 @@
+---
+import { Picture } from "astro:assets";
+import type { Artwork } from "../config/types";
+interface Props {
+  art: Artwork;
+  sizes?: string;
+  priority?: boolean;
+  decorative?: boolean;
+  gallery?: boolean;
+}
+const {
+  art,
+  priority = false,
+  decorative = false,
+  gallery = false,
+  sizes = "(max-width: 760px) 92vw, (max-aspect-ratio: 9/10) 92vw, (max-width: 1800px) 41vw, 730px",
+} = Astro.props;
+const width = Math.min(art.src.width, gallery ? 1920 : 1440);
+const widths = [...[384, 640, 960, 1280].filter((value) => value < width), width];
+---
+
+<Picture
+  class={art.fit === "contain" ? "illustration" : undefined}
+  src={art.src}
+  width={width}
+  widths={widths}
+  sizes={sizes}
+  formats={["webp"]}
+  fallbackFormat="jpg"
+  quality={84}
+  alt={decorative ? "" : art.alt}
+  loading={priority ? "eager" : "lazy"}
+  fetchpriority={priority ? "high" : "auto"}
+  decoding="async"
+/>

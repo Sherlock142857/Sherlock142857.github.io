@@ -1,0 +1,71 @@
+---
+import { getImage } from "astro:assets";
+import font from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
+import { base, entries, site, features, labels } from "../config";
+import type { Entry } from "../config/types";
+import Header from "../components/Header.astro";
+import "../config/theme.css";
+import "../styles/base.css";
+
+interface Props {
+  entry?: Entry;
+  missing?: boolean;
+}
+const { entry, missing = false } = Astro.props;
+const title = entry
+  ? `${entry.title} — ${site.name}`
+  : missing
+    ? labels.notFound
+    : `${site.name} — ${labels.index}`;
+const description = entry?.subtitle ?? site.description;
+const url = new URL(Astro.url.pathname, Astro.site);
+const cover = (entry ?? entries[0]).cover;
+const image = await getImage({
+  src: cover.src,
+  width: Math.min(cover.src.width, 960),
+  format: "jpg",
+  quality: 84,
+});
+---
+
+<!doctype html>
+<html lang="en" data-motion={features.motion ? "on" : "off"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    {features.motion && <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={entry ? "article" : "website"} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(image.src, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={base + "mark.svg"} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+    <meta property="og:image:alt" content={cover.alt} />
+  </head>
+  <body id="top">
+    <a class="skip" href="#content">
+      {labels.skip}
+    </a>
+    <Header />
+    <slot />
+    {site.socials.length > 0 && (
+      <nav class="socials" aria-label={labels.socials}>
+        {site.socials.map((link) => (
+          <a href={link.href}>{link.label}</a>
+        ))}
+      </nav>
+    )}
+  </body>
+</html>

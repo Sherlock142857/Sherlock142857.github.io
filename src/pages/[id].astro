@@ -1,0 +1,148 @@
+---
+import Page from "../layouts/Page.astro";
+import Photo from "../components/Photo.astro";
+import Arrow from "../components/Arrow.astro";
+import Lightbox from "../components/Lightbox.astro";
+import Gallery from "../components/Gallery.astro";
+import { entries, entryPath, base, labels, formatNumber } from "../config";
+import "../styles/article.css";
+
+export function getStaticPaths() {
+  return entries.map((entry, index) => ({ params: { id: entry.id }, props: { index } }));
+}
+interface Props {
+  index: number;
+}
+const { index } = Astro.props;
+const entry = entries[index];
+const next = entries[(index + 1) % entries.length];
+const back = `${base}?entry=${entry.id}`;
+const sections = entry.sections.map((section, i) => ({ ...section, anchor: `part-${i + 1}` }));
+const headings = sections.filter((s) => s.heading);
+---
+
+<Page entry={entry}>
+  <main id="content" class="article">
+    <div class="article-tools">
+      <a class="back" href={back}>
+        <Arrow direction="left" />
+        {labels.back}
+      </a>
+      <span class="folio mono">
+        {formatNumber(index + 1)} / {formatNumber(entries.length)}
+      </span>
+    </div>
+    <article>
+      <header class="lead">
+        <div>
+          <h1>{entry.title}</h1>
+          <p>{entry.subtitle}</p>
+        </div>
+        <div class="cover" style={`view-transition-name:cover-${entry.id}`}>
+          <Photo
+            art={entry.cover}
+            sizes="(max-width:760px) 92vw, (max-width:1800px) 24vw, 430px"
+            priority
+          />
+        </div>
+      </header>
+      <div class="reading">
+        {headings.length > 0 && (
+          <nav class="contents" aria-label={labels.contents}>
+            <details>
+              <summary class="mono">
+                {labels.contents} <Arrow direction="down" />
+              </summary>
+              {headings.map((section) => (
+                <a href={"#" + section.anchor}>{section.heading}</a>
+              ))}
+            </details>
+            <a class="back" href={back}>
+              <Arrow direction="left" />
+              {labels.back}
+            </a>
+          </nav>
+        )}
+        <div class="prose">
+          {sections.map((section) => (
+            <div id={section.anchor} class="part">
+              {section.heading && <h2>{section.heading}</h2>}
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              {section.quote && (
+                <blockquote>
+                  <p>“{section.quote.body}”</p>
+                  <footer class="mono">{section.quote.author}</footer>
+                </blockquote>
+              )}
+              {section.links?.map((link) => (
+                <a class="reference" href={link.href}>
+                  {link.label}
+                  <Arrow />
+                </a>
+              ))}
+              {section.gallery && <Gallery items={section.gallery} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+    <footer class="end">
+      {entries.length > 1 && (
+        <a class="next" href={entryPath(next.id)}>
+          <span class="mono">{labels.next}</span>
+          <span>{next.title}</span>
+          <Arrow />
+        </a>
+      )}
+      <div class="article-tools">
+        <a href={back} class="back">
+          <Arrow direction="left" />
+          {labels.back}
+        </a>
+        <a href="#top">
+          {labels.top}
+          <Arrow direction="up" />
+        </a>
+      </div>
+    </footer>
+  </main>
+  {sections.some((section) => section.gallery?.length) && <Lightbox />}
+</Page>
+
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>(".contents details");
+  const compact = matchMedia("(max-width:760px)");
+  function setPanel() {
+    if (panel) panel.open = !compact.matches;
+  }
+  setPanel();
+  compact.addEventListener("change", setPanel);
+  panel?.addEventListener("click", (event) => {
+    if (compact.matches && event.target instanceof HTMLAnchorElement) panel.open = false;
+  });
+  panel?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && panel.open) {
+      panel.open = false;
+      panel.querySelector("summary")?.focus();
+    }
+  });
+  const sections = Array.from(document.querySelectorAll<HTMLAnchorElement>(".contents details a"));
+  const parts = sections.map((link) => document.getElementById(link.hash.slice(1))!);
+  let current = -1;
+  function trackReading() {
+    let next = 0;
+    for (const [i, part] of parts.entries()) {
+      if (part.getBoundingClientRect().top > innerHeight * 0.32) break;
+      next = i;
+    }
+    if (next === current) return;
+    sections[current]?.removeAttribute("aria-current");
+    sections[next]?.setAttribute("aria-current", "location");
+    current = next;
+  }
+  trackReading();
+  window.addEventListener("scroll", trackReading, { passive: true });
+  window.addEventListener("resize", trackReading);
+</script>

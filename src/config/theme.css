@@ -1,0 +1,18 @@
+:root {
+  --paper: #f7f6f2;
+  --ink: #1a1917;
+  --secondary: #716f69;
+  --accent: #f44716;
+  --rule: #bcbab4;
+  --matte: #eae9e4;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --gutter: clamp(1.25rem, 4.15vw, 6rem);
+  --measure: 112rem;
+  --index-size: clamp(2rem, min(5.1vw, calc(9vh - 0.68rem)), 6.3rem);
+  --headline-size: clamp(3.25rem, 9vw, 11rem);
+  --body-size: clamp(1.125rem, 1.44vw, 1.5rem);
+  --quick: 190ms;
+  --reveal: 540ms;
+  --ease: cubic-bezier(0.22, 0.78, 0.22, 1);
+}

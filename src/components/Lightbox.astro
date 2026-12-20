@@ -1,0 +1,143 @@
+---
+import { labels, features } from "../config";
+import Arrow from "./Arrow.astro";
+---
+
+<dialog data-swipe={features.swipe} aria-label={labels.gallery}>
+  <div class="display"></div>
+  <div class="strip">
+    <p aria-live="polite"></p>
+    <button aria-label={labels.previousPhoto} data-dir="-1">
+      <Arrow direction="left" />
+    </button>
+    <button aria-label={labels.nextPhoto} data-dir="1">
+      <Arrow direction="right" />
+    </button>
+    <button aria-label={labels.close}>
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="M3 3l14 14M3 17L17 3" />
+      </svg>
+    </button>
+  </div>
+</dialog>
+<script>
+  import { onSwipe } from "../scripts/gestures";
+  const dialog = document.querySelector("dialog")!;
+  const stage = dialog.querySelector<HTMLElement>(".display")!;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".expand"));
+  let active = 0;
+  let request = 0;
+  let opener: HTMLButtonElement;
+  dialog.addEventListener("close", () => {
+    request++;
+    opener.focus({ preventScroll: true });
+    stage.replaceChildren();
+  });
+  async function show(i: number) {
+    const revision = ++request;
+    active = (i + buttons.length) % buttons.length;
+    const figure = buttons[active].closest("figure")!;
+    const photo = figure.querySelector("picture")!.cloneNode(true) as HTMLPictureElement;
+    photo.querySelectorAll("source,img").forEach((source) => source.setAttribute("sizes", "96vw"));
+    const image = photo.querySelector("img")!;
+    image.loading = "eager";
+    if (dialog.open) {
+      await image.decode().catch(() => {});
+      if (revision !== request) return;
+    }
+    stage.replaceChildren(photo);
+    dialog.querySelector("p")!.textContent = figure.querySelector("figcaption")!.textContent;
+  }
+  if (dialog.dataset.swipe === "true") onSwipe(stage, (delta) => show(active + delta));
+  buttons.forEach((button, i) => {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      opener = button;
+      show(i);
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(active - 1);
+    if (event.key === "ArrowRight") show(active + 1);
+  });
+  dialog.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("button");
+    if (button?.dataset.dir) show(active + Number(button.dataset.dir));
+    else if (button || event.target === dialog || event.target === stage) dialog.close();
+  });
+</script>
+<style>
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    border: 0;
+    color: var(--paper);
+    background: transparent;
+    padding: 0;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    animation: rise 0.25s var(--ease);
+  }
+  dialog::backdrop {
+    background: var(--ink);
+  }
+  .display {
+    touch-action: pan-y pinch-zoom;
+    min-height: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .display :global(img) {
+    max-width: 96vw;
+    max-height: calc(100vh - 9rem);
+    max-height: calc(100dvh - 9rem);
+    width: auto;
+    object-fit: contain;
+  }
+  .strip {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  }
+  .strip p {
+    flex: 1;
+    letter-spacing: -0.02em;
+    font-size: clamp(0.875rem, 1.35vw, 1.25rem);
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
+    border-radius: 50%;
+    border: 1px solid var(--secondary);
+  }
+  button:hover {
+    color: var(--ink);
+    background: var(--paper);
+  }
+  button:focus-visible {
+    outline-color: var(--paper);
+  }
+</style>

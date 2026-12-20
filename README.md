@@ -1,195 +1,86 @@
-# Personal Website
+# Zening Xuan · Personal Index
 
-A minimal, editorial, typography-driven personal website inspired by the
-interaction model and layout logic of [Obys Agency](https://obys.agency/) — but
-adapted into a personal index of interests. The visual interest comes from
-layout, typography, a synchronized title/image carousel, and a single
-choreographed geometric page transition, not from decorative effects.
+[The site](https://sherlock142857.github.io/) collects short essays on mathematics, research, games, music, and everyday interests. Astro renders the index and each article as English HTML. The pages work on a static host, including direct links, browser history, and reading with JavaScript disabled.
 
-Built with **React + TypeScript + Vite + GSAP**, deployed as a static site.
+## Start locally
 
-## Contents
+Use Node.js 24 (24.16 or later) with its bundled npm. The repository includes an `.nvmrc`. With nvm, run `nvm install` and `nvm use` in the project directory. On Windows, install Node 24 and use the same npm commands in PowerShell.
 
-- [Local development](#local-development)
-- [Build & preview](#build--preview)
-- [Deployment](#deployment)
-- [Editing text](#editing-text)
-- [Replacing images](#replacing-images)
-- [Adding a new field](#adding-a-new-field)
-- [Choosing a detail template](#choosing-a-detail-template)
-- [Architecture](#architecture)
-- [Animation architecture](#animation-architecture)
-
----
-
-## Local development
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-The dev server prints a local URL (usually `http://localhost:5173`).
+Open the local address printed by Astro, normally [localhost:4321](http://localhost:4321). No account, database, API key, or environment file is required.
 
-Available scripts:
+On the prepared Mac checkout, run `source .local/activate` from the repository root to use the local Node, npm, and Playwright browsers in your terminal. Git ignores this directory. New clones use their own Node installation.
 
-| Script             | What it does                                    |
-| ------------------ | ----------------------------------------------- |
-| `npm run dev`      | Start the Vite dev server                       |
-| `npm run build`    | Type-check, then build the static site to `dist` |
-| `npm run preview`  | Serve the production build locally              |
-| `npm run lint`     | Run ESLint                                      |
-| `npm run typecheck`| Run TypeScript checks                           |
-| `npm run format`   | Format the project with Prettier                |
-| `npm run assets`   | Regenerate the noise placeholder images         |
+## Editing guide
 
-## Build & preview
+Start in [src/config](src/config). Changes to content flow through to the index, article pages, navigation, metadata, and sitemap when you build.
 
-```bash
-npm run build
+| Change                                                                                   | File                              |
+| ---------------------------------------------------------------------------------------- | --------------------------------- |
+| Name, affiliation, local time zone, email, optional social links, domain and description | [site.ts](src/config/site.ts)     |
+| English labels and switches for the clock, motion, swiping and wheel input               | [site.ts](src/config/site.ts)     |
+| Homepage order, article numbering and the next article                                   | [index.ts](src/config/index.ts)   |
+| Essays, project or experience sections, quotes, captions and links                       | [entries/](src/config/entries)    |
+| Content types                                                                            | [types.ts](src/config/types.ts)   |
+| Color, font stacks, type scale, gutters, page width and transition timing                | [theme.css](src/config/theme.css) |
+| Cover and gallery originals                                                              | [src/assets/](src/assets)         |
+
+### Add an article
+
+1. Copy [about-me.ts](src/config/entries/about-me.ts) to a new file in the same directory. Rename the exported constant and give the entry a unique lowercase, hyphenated ID such as `research-notes`. Keep published IDs stable so existing links keep working.
+2. Import an original image from `src/assets/fields/`. Describe it in `cover.alt`. Use `fit: "contain"` for diagrams, posters, and other work that should keep its edges. Photographs fill the frame by default.
+3. Set the title, short subtitle and sections. Every section can have a heading, paragraphs, a quote, links or a gallery. Headings populate the reading menu. See [video-games.ts](src/config/entries/video-games.ts) for a mixed layout. To add a project to an existing essay, append a section with a heading, paragraphs and optional `links: [{ label, href }]`.
+4. Import the new constant into [index.ts](src/config/index.ts) and insert it into `entries`. Its position sets its number. The first entry is the initial preview. The build rejects duplicate IDs, invalid slugs and empty section lists.
+5. Run `npm run format`, `npm run check` and `npm test`. Check the longest title on a narrow screen. Update content-specific test cases when renaming or removing an article referenced by a test.
+
+### Images and fonts
+
+Keep the full-resolution sources in Git. [Photo.astro](src/components/Photo.astro) uses Astro and Sharp to produce responsive WebP images and JPEG fallbacks at build time. Covers are capped at 1440 pixels wide and gallery images at 1920. Smaller originals keep their native limit. The browser chooses a width using the layout and screen density. The opening cover has high fetch priority. Hidden previews and offscreen gallery images load on demand.
+
+The Latin variable Inter font is served locally and preloaded by [Page.astro](src/layouts/Page.astro). When replacing it, update the preload, the font face in [base.css](src/styles/base.css), the family in [theme.css](src/config/theme.css) and the [font license](public/inter-license.txt). Static files under `public/` are copied unchanged. Astro fingerprints generated images, styles, scripts and fonts for cache reuse. The hosting provider sets HTTP cache lifetimes.
+
+## Interaction and layout
+
+- The desktop list previews an entry on hover or focus. Use the arrow keys, the circular controls, or the wheel when the full list fits the viewport. Open an entry with a link or Enter. Grid view shows every cover.
+- Phones put the preview first. Swipe it horizontally or tap the controls. Vertical scrolling and pinch zoom remain native. Portrait tablets use a wide preview and two columns of links.
+- Article navigation follows the current section. On a phone, tap **On this page** to open the chapter list. Enlarge gallery images with the plus button. Use left and right arrows or swipe, then press Escape or use the close button.
+- Motion respects the system setting. Shared image transitions use the browser’s View Transition API where available. Regular links handle navigation in every case. Older `#/field/<id>` links redirect to `/<id>/` with JavaScript enabled.
+
+[Pages](src/pages) define routes and the sitemap. [Components](src/components) own reusable markup and localized behavior. [Scripts](src/scripts) handle preview loading and input. [Styles](src/styles) hold shared rules and the two page layouts.
+
+## Checks and preview
+
+Install test browsers once per machine and after upgrading Playwright.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run check
+npm test
 npm run preview
 ```
 
-The production output lands in `dist/`. The build uses a **relative base path**
-and **hash routing**, so the exact same bundle works from a domain root (Vercel,
-Netlify) or from a GitHub Pages sub-path with zero configuration.
+| Command                                    | Purpose                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `npm run format`                           | Format source files, styles and documentation                         |
+| `npm run check`                            | Check formatting, run ESLint and run Astro’s strict TypeScript checks |
+| `npm run build`                            | Generate the static production site in `dist/`                        |
+| `npm run preview`                          | Serve the current production build locally                            |
+| `npm test`                                 | Build and run the full browser suite                                  |
+| `npm run test:browser`                     | Run tests against an existing build on port 4329                      |
+| `npm run test:browser -- --project=webkit` | Run one engine                                                        |
 
-## Deployment
+The suite checks navigation, direct URLs, responsive layouts, late images, reduced motion, keyboard and focus behavior, gallery controls, and script-free reading. Chromium also runs axe scans and native touch input tests. Set `PW_CHANNEL` to `chrome` or `msedge` to use an installed browser for the Chromium project. Failure traces go to `test-results/`.
 
-### GitHub Pages
+Use `npm ci` for a reproducible checkout. Commit `package-lock.json` with intentional dependency changes. The scoped `css-what` override covers SVGO’s selector parser. Revisit it when upgrading SVGO or Astro.
 
-The repository includes `.github/workflows/deploy.yml`. Push to the `main`
-branch and the workflow will install dependencies, lint, type-check, build, and
-deploy `dist/` to GitHub Pages.
+## Publish to GitHub Pages
 
-In the repository settings:
+Set **Settings → Pages → Source** to **GitHub Actions**. The [workflow](.github/workflows/deploy.yml) checks pull requests and builds the site on pushes to `main`. It tests Chromium, Firefox and WebKit on Linux and Edge on Windows. Deployment waits for both jobs. A manual run from the Actions tab on `main` can republish the same commit.
 
-1. **Settings → Pages → Source** → select **GitHub Actions**.
-2. Push to `main`.
+After reviewing and committing the desired changes on `main`, publish with `git push origin main`. The workflow uploads only `dist/`. For another static host, run `npm run build` and publish that directory.
 
-### Vercel / Netlify / any static host
-
-No special configuration is required:
-
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-
-There are no hardcoded URLs and no server rewrite rules to maintain.
-
-## Editing text
-
-All editable copy is centralized in two files:
-
-- `src/data/site.ts` — name, identity lines, location, contact link, and global
-  metadata.
-- `src/data/fields.ts` — every content area (field): its id, title, homepage
-  image, homepage metadata, detail template, and detail copy.
-
-No text is hardcoded inside components.
-
-## Replacing images
-
-Drop your final images into the existing asset paths and the site will use them
-immediately — no code changes:
-
-```
-public/
-  assets/
-    fields/       # homepage carousel images (portrait)
-      mathematics.png
-      deep-learning.png
-      rock-music.png
-    detail/       # detail page images (landscape)
-      ...
-```
-
-Keep the same filenames (they are the content references), or update the path
-in `src/data/fields.ts` if you prefer different names. The placeholder files are
-generated deterministic grayscale noise; regenerate them at any time with
-`npm run assets`.
-
-## Adding a new field
-
-Adding e.g. **Computer Graphics**:
-
-1. Add `computer-graphics.png` to `public/assets/fields/`.
-2. Append one object to the `fields` array in `src/data/fields.ts`:
-
-```ts
-{
-  id: "computer-graphics",
-  title: "Computer Graphics",
-  image: "assets/fields/computer-graphics.png",
-  imageAlt: "…",
-  metadata: { lines: ["Focus", "Rendering", "Interest", "Geometry"] },
-  detail: {
-    template: "text",
-    title: "Computer Graphics",
-    subtitle: "…",
-    sections: [
-      { heading: "Rendering", paragraphs: ["…", "…"] },
-    ],
-  },
-}
-```
-
-3. Choose a detail template (see below).
-4. Run `npm run dev`.
-
-That's it. The carousel, routing, detail page, animation code, and homepage
-layout all adapt automatically — there is no per-field code anywhere.
-
-## Choosing a detail template
-
-Each field's `detail.template` selects one of three reusable templates:
-
-| Template        | Value           | Use when                                       |
-| --------------- | --------------- | ---------------------------------------------- |
-| Text only       | `"text"`        | The field is communicated through writing      |
-| Text + image    | `"text-image"`  | One supporting image (set `detail.image`)      |
-| Text + gallery  | `"text-gallery"`| Several visuals (set `detail.images`)          |
-
-- `"text-image"` reads a single `detail.image`.
-- `"text-gallery"` reads `detail.images` and renders a quietly auto-scrolling
-  image column.
-
-## Architecture
-
-```
-src/
-  components/
-    common/        Image, Typography primitives
-    layout/        SiteHeader, SiteFooter
-    home/          FieldCarousel, FieldTitleColumn, FieldImageColumn,
-                   FieldMetadata, GeometryFrame, HomeTransition
-    detail/        DetailPage + the three templates + BackButton + DetailAnchor
-  pages/           HomePage, FieldPage
-  data/            site.ts, fields.ts (all content)
-  types/           content.ts (Field, FieldDetail, SiteConfig types)
-  hooks/           useFieldCarousel, usePageTransition, useHashRoute,
-                   useReducedMotion
-  animations/      timing.ts, carousel.ts, homeTransition.ts
-  lib/             assets.ts (base-URL-aware asset resolver)
-  styles/          variables.css, globals.css, typography.css, layout.css
-```
-
-Responsibilities are kept separate: data (what to show), hooks (state), and
-components (how to show it). Content never lives inside visual components.
-
-## Animation architecture
-
-- `src/animations/timing.ts` is the single source of truth for durations and
-  easings. The CSS custom properties in `src/styles/variables.css` mirror these
-  values so CSS transitions and GSAP timelines stay in lockstep.
-- The **carousel** is a single `slot` value driving both the title and image
-  tracks, so they can never fall out of sync. The title column shows five tight
-  rows, the image column three, and it is advanced by mouse wheel, keyboard, or
-  click (no autoplay). It is rendered as a tripled list to create an infinite
-  loop with no visible end.
-- The **page transition** is one GSAP timeline in
-  `src/animations/homeTransition.ts`:
-  hide homepage → the two right-angle chevrons merge into a diamond → black
-  fill → 180° rotation → split into a left chevron, a right chevron, and the
-  solid interior. The return direction plays the exact inverse.
-- `useReducedMotion` plus a `prefers-reduced-motion` CSS block replace elaborate
-  motion with direct page changes when requested.
+The default origin comes from `site.url`. To build for another domain or a subdirectory, set the build-time environment variable `SITE_URL` to the full public URL with a trailing slash. For example, run `SITE_URL=https://example.org/index/ npm run build` in a POSIX shell. In PowerShell, set `$env:SITE_URL = "https://example.org/index/"` before building. Use the same value when previewing. Public URLs determine the base path, canonical links, social images and sitemap. Keep secrets out of site content and configuration.
