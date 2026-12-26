@@ -41,22 +41,27 @@ export function startIndex(root: HTMLElement) {
     updateHint();
   }
 
-  // Only a real history traversal should inherit the last selection. A
-  // refreshed tab (including mobile session restore) opens on the profile.
+  // Only history traversal inherits a selection. The URL owns the layout.
   const navigation = performance.getEntriesByType("navigation")[0] as
     PerformanceNavigationTiming | undefined;
   const restored = navigation?.type === "back_forward" ? history.state : null;
   const url = new URL(location.href);
-  const requested = url.searchParams.get("entry") ?? restored?.entry;
+  const returning = url.searchParams.get("entry");
+  const requested = returning ?? restored?.entry;
   const initial = requested ? entryIndex(requested) : -1;
   if (initial >= 0) selected = initial;
-  if (url.searchParams.has("entry")) {
+  if (returning !== null) {
     url.searchParams.delete("entry");
     history.replaceState({ entry: links[selected].dataset.id }, "", url);
   }
   root.querySelector<HTMLElement>(".views")!.hidden = false;
   root.querySelector<HTMLElement>(".controls")!.hidden = count < 2;
-  setView(url.searchParams.get("view") ?? restored?.view ?? "list");
+  setView(root.dataset.view!);
+  // A return link can target a cover below the fold on phones. Let Back
+  // and Forward restore the browser's own scroll position instead.
+  if (grid && returning && initial >= 0) {
+    links[initial].scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
   window.addEventListener("resize", updateHint);
   void document.fonts.ready.then(updateHint);
 
@@ -64,6 +69,10 @@ export function startIndex(root: HTMLElement) {
     button.addEventListener("click", () => {
       const mode = button.dataset.mode!;
       if (root.dataset.view === mode) return;
+      const next = new URL(location.href);
+      if (mode === "list") next.searchParams.set("view", mode);
+      else next.searchParams.delete("view");
+      history.replaceState(history.state, "", next);
       const motion =
         document.documentElement.dataset.motion === "on" &&
         !matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -96,7 +105,7 @@ export function startIndex(root: HTMLElement) {
     if (anchor) {
       // Tapping an article on a phone should not replace the preview the reader left.
       const entry = (desktop.matches ? anchor.dataset.id : undefined) ?? links[selected].dataset.id;
-      history.replaceState({ entry, view: root.dataset.view }, "");
+      history.replaceState({ entry }, "");
     }
   });
 
@@ -116,14 +125,4 @@ export function startIndex(root: HTMLElement) {
 
   if (root.dataset.wheel === "true") onWheel(root, canCycle, step);
   if (root.dataset.swipe === "true") onSwipe(stage, step);
-
-  // Preserve links shared before the migration to static article URLs.
-  function legacyRoute() {
-    const slug = location.hash.match(/^#\/field\/([^/]+)\/?$/)?.[1];
-    if (!slug) return;
-    const target = links[entryIndex(slug)];
-    if (target) location.replace(new URL(`../${slug}/`, target.href));
-  }
-  legacyRoute();
-  window.addEventListener("hashchange", legacyRoute);
 }

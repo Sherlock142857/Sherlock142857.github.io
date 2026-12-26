@@ -1,6 +1,6 @@
 # Cover design
 
-**Keep the first photograph personal. Give each essay one visual idea.** The seated hiker in About Me sets the scale for the tiny explorer in Video Games. The ellipses in the site mark return as a flower in Mathematics. Look for another connection like these when adding a chapter.
+**Keep the first photograph personal. Give each essay one visual idea.** The seated hiker on the résumé sets the scale for the tiny explorer in Video Games. The ellipses in the site mark return as a flower in Mathematics. Look for another connection like these when adding a chapter.
 
 The series draws on Swiss editorial layouts, mid-century science books, optical art and record sleeves. The page already supplies a number, title and caption. Leave the artwork wordless and still. Let the page transition provide the movement.
 
@@ -19,7 +19,7 @@ The series draws on Swiss editorial layouts, mid-century science books, optical 
 1. Pick one passage and sketch its action. For example, a model finding structure becomes dots settling into rows. Try a silhouette distinct from both neighboring covers.
 2. Start with a flat ground and one or two inks. Reuse charcoal `#1c1b19`, paper `#f7f6f2` and vermilion `#f45424` where useful. Reserve the brightest contrast for the focal point. Build tone from repeated lines, dots or hard shadows. Keep large areas quiet.
 3. Draw a self-contained square SVG in [covers/](../src/assets/covers/) named after the entry ID. Use a 1200 × 1200 viewBox, a matching root background and a solid rectangle for the JPEG export. The background can extend beyond the square in wide frames. Keep important details within the central 80% unless a deliberate crop is part of the idea.
-4. Import it into the [entry](../src/config/entries/) and write a short English description of the visible scene. Inspect the list, `/?view=grid`, the article header and the previous article’s footer. At phone size, the main shape should survive even when individual strokes merge. Check a wide tablet frame for abrupt edges and a large preview for accidental tangencies.
+4. Import it into the [entry](../src/config/entries/) and write a short English description of the visible scene. Inspect `/explore/?view=list`, `/explore/`, the article header and the previous article’s footer. At phone size, the main shape should survive even when individual strokes merge. Check a wide tablet frame for abrupt edges and a large preview for accidental tangencies.
 
 ## Editing the drawings
 

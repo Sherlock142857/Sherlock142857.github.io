@@ -1,7 +1,8 @@
 ---
 import { getImage } from "astro:assets";
 import font from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
-import { base, entries, site, features, labels } from "../config";
+import { base, site, features, labels } from "../config";
+import { profile } from "../config/profile";
 import type { Entry } from "../config/types";
 import Header from "../components/Header.astro";
 import "../config/theme.css";
@@ -9,17 +10,20 @@ import "../styles/base.css";
 
 interface Props {
   entry?: Entry;
+  explore?: boolean;
   missing?: boolean;
 }
-const { entry, missing = false } = Astro.props;
+const { entry, explore, missing = false } = Astro.props;
 const title = entry
   ? `${entry.title} — ${site.name}`
   : missing
     ? labels.notFound
-    : `${site.name} — ${labels.index}`;
-const description = entry?.subtitle ?? site.description;
+    : explore
+      ? `${labels.index} — ${site.name}`
+      : `${site.name} — ${profile.title}`;
+const description = entry?.subtitle ?? (explore ? site.exploreDescription : site.description);
 const url = new URL(Astro.url.pathname, Astro.site);
-const cover = entry?.cover ?? entries[0].cover;
+const cover = entry?.cover ?? profile.cover;
 const image = await getImage({
   src: cover.src,
   width: Math.min(cover.src.width, 960),
@@ -64,7 +68,10 @@ const image = await getImage({
     <a class="skip" href="#content">
       {labels.skip}
     </a>
-    <Header />
+    <Header
+      current={missing ? undefined : entry || explore ? "personal" : "resume"}
+      entry={entry?.id}
+    />
     <slot />
     <script>
       // Firefox can reject the outgoing transition's ready promise once the

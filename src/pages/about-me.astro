@@ -1,0 +1,19 @@
+---
+import { profile } from "../config/profile";
+import { base, site } from "../config";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{site.name} — {profile.title}</title>
+    <link rel="canonical" href={new URL(base, Astro.site)} />
+    <meta http-equiv="refresh" content={`0;url=${base}`} />
+  </head>
+  <body>
+    <a href={base}>
+      {site.name} — {profile.title}
+    </a>
+  </body>
+</html>

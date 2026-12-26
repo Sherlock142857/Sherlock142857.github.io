@@ -1,25 +1,21 @@
 ---
-import { entryPath, features, formatNumber, labels } from "../config";
+import { entryPath, features, formatNumber, labels, thumbnailSizes } from "../config";
 import type { Entry } from "../config/types";
 import Arrow from "./Arrow.astro";
 import Photo from "./Photo.astro";
 
 interface Props {
   entry: Entry;
-  previous: string;
   number: number;
   count: number;
 }
-const { entry, previous, number, count } = Astro.props;
-const thumbnailSizes = "(max-width:760px) 32vw, (max-width:1800px) 23vw, 430px";
+const { entry, number, count } = Astro.props;
 ---
 
 <a
   class="next"
   href={entryPath(entry.id)}
   rel="next"
-  data-previous={previous}
-  data-thumbnail-sizes={thumbnailSizes}
   data-continue={features.scrollToNext}
   data-wheel={features.wheel}
   data-swipe={features.swipe}

@@ -18,6 +18,9 @@
   gap: 0.55rem;
   min-height: 44px;
 }
+.end .article-tools:first-child {
+  border-top: 1px solid var(--rule);
+}
 .article-tools .arrow,
 .reference .arrow {
   font-size: 1.3em;
@@ -90,7 +93,7 @@
 }
 .contents {
   position: sticky;
-  top: 2.5rem;
+  top: calc(var(--nav-height) + 2.5rem);
   display: grid;
   justify-items: start;
   padding-top: 0.5em;
@@ -277,7 +280,7 @@ figcaption {
   }
   .contents {
     position: sticky;
-    top: 0;
+    top: var(--nav-height);
     z-index: 1;
     background: var(--paper);
     display: flex;

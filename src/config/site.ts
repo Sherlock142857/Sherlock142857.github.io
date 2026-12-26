@@ -3,14 +3,14 @@ import type { Link } from "./types";
 export const site = {
   url: "https://sherlock142857.github.io/",
   name: "Zening Xuan",
-  role: "Mathematics Undergraduate",
-  school: "Fudan University",
   location: "Shanghai, China",
   timeZone: "Asia/Shanghai",
   email: "xuanzening@126.com",
   socials: [] as Link[],
+  exploreDescription:
+    "Essays on mathematics, deep learning, quantitative research, video games, music and other interests.",
   description:
-    "Zening Xuan’s personal index of mathematics, deep learning, quantitative research, video games, rock music, and other interests.",
+    "Zening Xuan, mathematics undergraduate at Fudan University. Education, research, projects, honors and personal essays.",
 };
 
 export const labels = {
@@ -18,7 +18,7 @@ export const labels = {
   copyEmail: "Copy email address",
   copied: "Copied",
   copyFallback: "Email selected. Use Copy.",
-  index: "Personal Index",
+  index: "Personal",
   figure: "Fig.",
   preview: "Entry preview",
   layout: "Index layout",
@@ -27,7 +27,7 @@ export const labels = {
   grid: "Grid",
   previous: "Previous entry",
   next: "Next entry",
-  back: "Back to index",
+  back: "All essays",
   contents: "On this page",
   enlarge: "Enlarge",
   gallery: "Image viewer",

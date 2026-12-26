@@ -1,0 +1,166 @@
+:root {
+  --nav-height: clamp(4.75rem, 5.8vw, 6.25rem);
+  scroll-padding-top: var(--nav-height);
+}
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: var(--nav-height);
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(1rem, 1.22vw, 1.35rem);
+  line-height: 1.2;
+  font-weight: 510;
+  letter-spacing: -0.025em;
+  view-transition-name: masthead;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter));
+  z-index: -1;
+  background: var(--paper);
+}
+.masthead a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.signature {
+  justify-self: start;
+  gap: 0.38em;
+  font-size: clamp(1.4rem, 1.95vw, 2.5rem);
+  font-weight: 590;
+  letter-spacing: -0.042em;
+}
+.signature img {
+  width: 1.42em;
+  height: 1.42em;
+  transition: transform var(--reveal) var(--ease);
+}
+.contact {
+  justify-self: end;
+  gap: 0.26em;
+}
+.contact .arrow {
+  font-size: 1.14em;
+}
+.navigation {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  isolation: isolate;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  font-size: clamp(0.9375rem, 1.12vw, 1.225rem);
+  letter-spacing: -0.02em;
+}
+.navigation a {
+  grid-row: 1;
+  justify-content: center;
+  border-radius: inherit;
+  padding: 0.74em 1.5em;
+  transition: color var(--quick);
+}
+.navigation a:first-of-type {
+  grid-column: 1;
+}
+.navigation a:last-of-type {
+  grid-column: 2;
+}
+.selection {
+  grid-area: 1 / 1;
+  margin: 3px;
+  border-radius: inherit;
+  /* Invert the letters under the moving pill, including mid-transition. */
+  z-index: 1;
+  background: white;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  view-transition-name: selection;
+}
+.navigation a:last-of-type[aria-current] + .selection {
+  grid-column: 2;
+}
+/* The header is identical on both pages. Keep one snapshot throughout
+   so WebKit never fades the controls along with the outgoing page. */
+::view-transition-old(masthead),
+::view-transition-old(selection) {
+  animation: none;
+}
+::view-transition-new(masthead),
+::view-transition-new(selection) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(selection):only-child {
+  opacity: 1;
+}
+::view-transition-group(selection) {
+  mix-blend-mode: difference;
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (hover: hover) {
+  .signature:hover img {
+    transform: rotate(45deg);
+  }
+  .navigation a:not([aria-current]):hover {
+    color: #484744;
+  }
+  .contact:hover .arrow {
+    color: var(--accent);
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --nav-height: 4rem;
+  }
+  .signature {
+    font-size: clamp(1.1rem, 4.95vw, 1.4rem);
+  }
+  .navigation {
+    font-size: 0.875rem;
+  }
+  .navigation a {
+    padding-inline: 0.94em;
+  }
+  .contact {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 600px) {
+  .masthead {
+    grid-template-columns: 1fr auto;
+  }
+  .masthead .contact {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .masthead {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .signature span,
+  .contact span {
+    display: none;
+  }
+  .masthead .contact {
+    display: flex;
+    width: 44px;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+}
+@media (forced-colors: active) {
+  .selection {
+    display: none;
+  }
+  .navigation a[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

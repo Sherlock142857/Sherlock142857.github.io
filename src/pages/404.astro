@@ -1,14 +1,14 @@
 ---
 import Page from "../layouts/Page.astro";
 import Arrow from "../components/Arrow.astro";
-import { base, labels } from "../config";
+import { explorePath, labels } from "../config";
 ---
 
 <Page missing>
   <main id="content">
     <p class="mono">404</p>
     <h1>{labels.notFound}</h1>
-    <a href={base}>
+    <a href={explorePath}>
       <Arrow direction="left" />
       {labels.back}
     </a>

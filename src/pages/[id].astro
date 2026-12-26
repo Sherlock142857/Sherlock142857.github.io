@@ -5,7 +5,15 @@ import Arrow from "../components/Arrow.astro";
 import Lightbox from "../components/Lightbox.astro";
 import Gallery from "../components/Gallery.astro";
 import NextEntry from "../components/NextEntry.astro";
-import { entries, entryPath, base, labels, formatNumber } from "../config";
+import {
+  entries,
+  entryPath,
+  personalPath,
+  features,
+  labels,
+  formatNumber,
+  thumbnailSizes,
+} from "../config";
 import "../styles/article.css";
 
 export function getStaticPaths() {
@@ -16,15 +24,21 @@ interface Props {
 }
 const { index } = Astro.props;
 const entry = entries[index];
-const previous = entries.at(index - 1)!;
-const nextIndex = (index + 1) % entries.length;
-const back = `${base}?entry=${entry.id}`;
+const previous = entries[index - 1];
+const next = entries[index + 1];
+const back = personalPath(entry.id);
 const sections = entry.sections.map((section, i) => ({ ...section, anchor: `part-${i + 1}` }));
 const headings = sections.filter((s) => s.heading);
 ---
 
 <Page entry={entry}>
-  <main id="content" class="article">
+  <main
+    id="content"
+    class="article"
+    data-previous={previous && entryPath(previous.id)}
+    data-thumbnail-sizes={thumbnailSizes}
+    data-wheel={features.scrollToNext && features.wheel}
+  >
     <div class="article-tools">
       <a class="back" href={back}>
         <Arrow direction="left" />
@@ -91,14 +105,7 @@ const headings = sections.filter((s) => s.heading);
       </div>
     </article>
     <footer class="end">
-      {entries.length > 1 && (
-        <NextEntry
-          entry={entries[nextIndex]}
-          previous={entryPath(previous.id)}
-          number={nextIndex + 1}
-          count={entries.length}
-        />
-      )}
+      {next && <NextEntry entry={next} number={index + 2} count={entries.length} />}
       <div class="article-tools">
         <a href={back} class="back">
           <Arrow direction="left" />
@@ -115,6 +122,12 @@ const headings = sections.filter((s) => s.heading);
 </Page>
 
 <script>
+  import { setupArrival } from "../scripts/arrival";
+
+  const { previous, thumbnailSizes, wheel } =
+    document.querySelector<HTMLElement>(".article")!.dataset;
+  if (previous && thumbnailSizes) setupArrival(previous, thumbnailSizes, wheel === "true");
+
   const panel = document.querySelector<HTMLDetailsElement>(".contents details");
   const compact = matchMedia("(max-width:760px)");
   function setPanel() {

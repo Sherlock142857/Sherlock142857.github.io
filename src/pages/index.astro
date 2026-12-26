@@ -1,126 +1,110 @@
 ---
 import Page from "../layouts/Page.astro";
-import Arrow from "../components/Arrow.astro";
 import Photo from "../components/Photo.astro";
-import { entries, entryPath, labels, formatNumber, features } from "../config";
-import "../styles/index.css";
+import Email from "../components/Email.astro";
+import Arrow from "../components/Arrow.astro";
+import { overview, profile, resume } from "../config/profile";
+import { base, entries, explorePath, labels, site, formatNumber, features } from "../config";
+import "../styles/profile.css";
+const slugs = entries.map((entry) => entry.id);
 ---
 
 <Page>
-  <main
-    id="content"
-    class="index"
-    data-view="list"
-    data-wheel={features.wheel}
-    data-swipe={features.swipe}
-  >
-    <div class="bar">
-      <h1 class="mono">
-        {labels.index} <span>({formatNumber(entries.length)})</span>
-      </h1>
-      <div class="views" role="group" aria-label={labels.layout} hidden>
-        <button data-mode="list" aria-pressed="true">
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M0 3h16M0 8h16M0 13h16" />
-          </svg>
-          {labels.list}
-        </button>
-        <button data-mode="grid" aria-pressed="false">
-          <svg width="16" height="16" fill="currentColor" aria-hidden="true">
-            <path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" />
-          </svg>
-          {labels.grid}
-        </button>
-      </div>
-    </div>
-    <div class="spread">
-      <div class="viewer" aria-label={labels.preview} role="region">
-        <div class="stage">
-          {entries.map((entry, i) => (
-            <div class="frame" hidden={i !== 0} data-panel={entry.id}>
-              <a
-                class="plate"
-                href={entryPath(entry.id)}
-                aria-label={entry.title}
-                style={`--cover:cover-${entry.id}`}
-              >
-                <Photo art={entry.cover} priority={i === 0} />
-              </a>
-            </div>
-          ))}
+  <script is:inline define:vars={{ base, slugs, explorePath }}>
+    // Old bookmarks linked to the index using a hash or a query parameter.
+    function legacyField() {
+      const id = location.hash.match(/^#\/field\/([^/]+)\/?$/)?.[1];
+      if (slugs.includes(id)) location.replace(base + id + "/");
+    }
+    const params = new URLSearchParams(location.search);
+    if (slugs.includes(params.get("entry")) || ["grid", "list"].includes(params.get("view"))) {
+      location.replace(explorePath + location.search);
+    } else {
+      legacyField();
+      window.addEventListener("hashchange", legacyField);
+    }
+  </script>
+  <main class="profile" id="content">
+    <section class="intro" aria-labelledby="name">
+      <div class="intro-copy">
+        <div class="eyebrow mono">{profile.title}</div>
+        <h1 id="name">{site.name}</h1>
+        <p>{overview.introduction}</p>
+        <div class="connections">
+          <Email />
+          <a href={overview.github}>
+            GitHub <Arrow />
+          </a>
         </div>
-        <div class="legend">
-          <div aria-live="polite" aria-atomic="true">
-            {entries.map((entry, i) => (
-              <a class="caption" href={entryPath(entry.id)} hidden={i !== 0}>
-                <span class="mono">
-                  {labels.figure} {formatNumber(i + 1)}
-                  <span class="caption-title"> / {entry.title}</span>
-                </span>
-                <span class="subtitle">{entry.subtitle}</span>
-              </a>
+      </div>
+      <div class="cover">
+        <Photo art={profile.cover} priority />
+      </div>
+      <nav class="resume-links" aria-label="Résumé sections">
+        <Arrow direction="down" />
+        {resume.map(
+          ({ id, title, shortcut }) =>
+            shortcut && <a href={`#${id}`}>{shortcut === true ? title : shortcut}</a>,
+        )}
+      </nav>
+      <div class="local-time mono">
+        <span>{site.location}</span>
+        {features.clock && <time data-zone={site.timeZone}></time>}
+      </div>
+    </section>
+    <div class="reading">
+      {resume.map((section, i) => (
+        <section class="record" id={section.id} aria-labelledby={section.id + "-title"}>
+          <h2 id={section.id + "-title"}>
+            <span class="mono" aria-hidden="true">
+              {formatNumber(i + 1)}
+            </span>
+            {section.title}
+          </h2>
+          <div>
+            {section.items.map((item) => (
+              <div class="item">
+                <div class="item-heading">
+                  <h3>{item.title}</h3>
+                  {item.date && <span>{item.date}</span>}
+                </div>
+                {item.subtitle && <p class="discipline">{item.subtitle}</p>}
+                <div class="detail">
+                  {item.details.map((text) => (
+                    <p>{text}</p>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
-          <div class="controls" hidden>
-            <button aria-label={labels.previous} data-step="-1">
-              <Arrow direction="left" />
-            </button>
-            <button aria-label={labels.next} data-step="1">
-              <Arrow direction="right" />
-            </button>
-          </div>
-        </div>
-      </div>
-      <nav aria-label={labels.index}>
-        <ol class="entries" role="list">
-          {entries.map((entry, i) => (
-            <li>
-              <a
-                class="entry"
-                href={entryPath(entry.id)}
-                data-id={entry.id}
-
-                data-selected={i === 0 ? "true" : undefined}
-                style={`--cover:cover-${entry.id}`}
-              >
-                <div class="thumb">
-                  <Photo
-                    art={entry.cover}
-                    sizes="(max-width:760px) 45vw, (max-width:1050px) 30vw, 23vw"
-                    decorative
-                  />
-                </div>
-                <span class="ordinal mono">{formatNumber(i + 1)}</span>
-                <span class="title">
-                  {entry.title.split(" ").map((word, index) => (
-                    <>
-                      {index > 0 && " "}
-                      <span class="word">{word}</span>
-                    </>
-                  ))}
-                </span>
-                <Arrow />
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      {features.wheel && (
-        <div class="hint mono">
-          <Arrow direction="down" /> {labels.explore}
-        </div>
-      )}
+        </section>
+      ))}
     </div>
+    <footer class="profile-end">
+      <a href={explorePath}>
+        {overview.explore} <Arrow />
+      </a>
+      <a href="#top">
+        {labels.top} <Arrow direction="up" />
+      </a>
+    </footer>
   </main>
 </Page>
 <script>
-  import { startIndex } from "../scripts/index";
-  startIndex(document.querySelector<HTMLElement>(".index")!);
+  const clock = document.querySelector<HTMLTimeElement>("time[data-zone]");
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: clock.dataset.zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const tick = () => {
+      if (!document.hidden) clock.textContent = formatter.format(new Date());
+    };
+    tick();
+    setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+  }
 </script>

@@ -9,19 +9,20 @@ function finger(session: CDPSession) {
     });
 }
 
-test("WCAG checks for list, grid and article", async ({ page }) => {
+test("WCAG checks for résumé, list, grid and articles", async ({ page }) => {
   for (const [path, width] of [
     ["/", 1440],
-    ["/?view=grid", 1440],
+    ["/explore/", 1440],
+    ["/explore/?view=list", 1440],
     ["/video-games/", 1440],
     ["/mathematics/", 1440],
     ["/deep-learning/", 1440],
     ["/quantitative-research/", 1440],
     ["/other-interests/", 1440],
     ["/", 390],
-    ["/?view=grid", 390],
+    ["/explore/", 390],
+    ["/explore/?view=list", 390],
     ["/rock-music/", 390],
-    ["/about-me/", 390],
     ["/other-interests/", 390],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
@@ -54,18 +55,40 @@ test("touch swipe and vertical scroll on a phone", async ({ browser }) => {
     await touch("touchEnd");
   };
   await page.goto("/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  const explore = page.locator('main a[href="/explore/"]').last();
+  await expect(explore).toBeInViewport();
+  await swipe(190, 580, 0, -160);
+  await page.waitForTimeout(350);
+  await expect(page).toHaveURL("/");
+  await expect(explore).toBeInViewport();
+  await explore.tap();
+  await expect(page).toHaveURL("/explore/");
+  await page.goto("/explore/?view=list");
   const activePlate = page.locator(".frame:not([hidden]):not(.exiting) .plate");
-  await expect(activePlate).toHaveAttribute("href", "/about-me/");
+  await expect(activePlate).toHaveAttribute("href", "/mathematics/");
+  await expect(activePlate).toBeVisible();
   const second = await page.locator(".entry").nth(1).getAttribute("href");
-  await swipe(300, 340, -200, 5);
+  const { y, height } = (await activePlate.boundingBox())!;
+  await swipe(300, y + height / 2, -200, 5);
   await expect(activePlate).toHaveAttribute("href", second!);
-  await swipe(180, 460, 5, -190);
+  await swipe(180, y + height * 0.8, 5, -190);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await expect(activePlate).toHaveAttribute("href", second!);
   await page.goto("/rock-music/");
   await page.locator(".expand").first().tap();
   await swipe(300, 320, -200, 0);
   await expect(page.getByRole("dialog")).toContainText("Wish You Were Here");
+  await page.goto("/other-interests/");
+  await page.evaluate(() =>
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+  );
+  await swipe(190, 580, 0, -160);
+  await page.waitForTimeout(350);
+  await expect(page).toHaveURL("/other-interests/");
+  await expect(page.locator("main footer")).toBeInViewport();
   await phone.close();
 });
 
@@ -128,46 +151,4 @@ test("phone reading turns only on release after a new upward pull at the bottom"
   await expect(page).toHaveURL("/deep-learning/");
   await expect(page.locator("h1")).toBeInViewport();
   await page.close();
-});
-
-test("the footer thumbnail bridges a slow full-width cover without moving the text", async ({
-  browser,
-}) => {
-  const page = await browser.newPage({
-    isMobile: true,
-    hasTouch: true,
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-  });
-  await page.goto("/other-interests/");
-  const next = page.locator(".next");
-  await next.scrollIntoViewIfNeeded();
-  const thumbnail = await next.locator("img").evaluate(async (image: HTMLImageElement) => {
-    await image.decode();
-    return image.currentSrc;
-  });
-  const sources = await next.locator("source").getAttribute("srcset");
-  let release!: () => void;
-  const deferred = new Promise<void>((resolve) => (release = resolve));
-  await page.route(
-    (url) => url.href !== thumbnail && sources!.includes(url.pathname),
-    async (route) => {
-      await deferred;
-      await route.continue();
-    },
-  );
-  try {
-    await next.evaluate((link: HTMLAnchorElement) => link.click());
-    const preview = page.locator(".cover .thumbnail img");
-    await expect(preview).toHaveJSProperty("currentSrc", thumbnail);
-    const text = page.locator(".reading");
-    const top = (await text.boundingBox())!.y;
-    release();
-    await expect(preview).toHaveCount(0);
-    await expect(page.locator(".cover img")).toHaveJSProperty("complete", true);
-    expect((await text.boundingBox())!.y).toBeCloseTo(top, 0);
-  } finally {
-    release();
-    await page.close();
-  }
 });

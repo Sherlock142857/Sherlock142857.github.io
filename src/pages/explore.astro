@@ -1,0 +1,131 @@
+---
+import Page from "../layouts/Page.astro";
+import Arrow from "../components/Arrow.astro";
+import Photo from "../components/Photo.astro";
+import { entries, groups, entryPath, labels, formatNumber, features } from "../config";
+import "../styles/index.css";
+---
+
+<Page explore>
+  <main
+    id="content"
+    class="index"
+    data-view="grid"
+    data-wheel={features.wheel}
+    data-swipe={features.swipe}
+  >
+    <script is:inline>
+      // Resolve List links before the browser starts loading all six thumbnails.
+      if (new URLSearchParams(location.search).get("view") === "list")
+        document.currentScript.parentElement.dataset.view = "list";
+    </script>
+    <div class="bar">
+      <h1 class="mono">
+        {labels.index} <span>({formatNumber(entries.length)})</span>
+      </h1>
+      <div class="views" role="group" aria-label={labels.layout} hidden>
+        <button data-mode="list" aria-pressed="false">
+          <svg
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M0 3h16M0 8h16M0 13h16" />
+          </svg>
+          {labels.list}
+        </button>
+        <button data-mode="grid" aria-pressed="true">
+          <svg width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" />
+          </svg>
+          {labels.grid}
+        </button>
+      </div>
+    </div>
+    <div class="spread">
+      <div class="viewer" aria-label={labels.preview} role="region">
+        <div class="stage">
+          {entries.map((entry, i) => (
+            <div class="frame" hidden={i !== 0} data-panel={entry.id}>
+              <a
+                class="plate"
+                href={entryPath(entry.id)}
+                aria-label={entry.title}
+                style={`--cover:cover-${entry.id}`}
+              >
+                <Photo art={entry.cover} priority={i === 0} />
+              </a>
+            </div>
+          ))}
+        </div>
+        <div class="legend">
+          <div aria-live="polite" aria-atomic="true">
+            {entries.map((entry, i) => (
+              <a class="caption" href={entryPath(entry.id)} hidden={i !== 0}>
+                <span class="mono">
+                  {labels.figure} {formatNumber(i + 1)}
+                  <span class="caption-title"> / {entry.title}</span>
+                </span>
+                <span class="subtitle">{entry.subtitle}</span>
+              </a>
+            ))}
+          </div>
+          <div class="controls" hidden>
+            <button aria-label={labels.previous} data-step="-1">
+              <Arrow direction="left" />
+            </button>
+            <button aria-label={labels.next} data-step="1">
+              <Arrow direction="right" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <nav aria-label={labels.index} class="catalog">
+        {groups.map((group) => (
+          <section class="collection">
+            <h2>{group.title}</h2>
+            <ol class="entries" role="list">
+              {group.entries.map((entry) => (
+                <li>
+                  <a
+                    class="entry"
+                    href={entryPath(entry.id)}
+                    data-id={entry.id}
+                    data-selected={entry === entries[0] ? "true" : undefined}
+                    style={`--cover:cover-${entry.id}`}
+                  >
+                    <div class="thumb">
+                      <Photo art={entry.cover} sizes="(max-width:760px) 45vw, 24vw" decorative />
+                    </div>
+                    <span class="ordinal mono">{formatNumber(entries.indexOf(entry) + 1)}</span>
+                    <span class="title">
+                      {entry.title.split(" ").map((word, index) => (
+                        <>
+                          {index > 0 && " "}
+                          <span class="word">{word}</span>
+                        </>
+                      ))}
+                    </span>
+                    <Arrow />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </nav>
+      {features.wheel && (
+        <div class="hint mono">
+          <Arrow direction="down" /> {labels.explore}
+        </div>
+      )}
+    </div>
+  </main>
+</Page>
+<script>
+  import { startIndex } from "../scripts/index";
+  startIndex(document.querySelector<HTMLElement>(".index")!);
+</script>

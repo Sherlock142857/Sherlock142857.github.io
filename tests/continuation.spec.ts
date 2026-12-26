@@ -17,6 +17,38 @@ async function reachEnd(page: Page) {
   await expect(page.locator("html")).toHaveAttribute("data-reader-end", "");
 }
 
+async function scrollPastEnd(page: Page) {
+  await positionNearEnd(page);
+  await expect(page.locator('a[rel="next"]')).toHaveCount(0);
+  await page.mouse.move(720, 540);
+  for (const delta of [6, 12, 18, 40, 160]) await page.mouse.wheel(0, delta);
+  for (const key of ["PageDown", "Space", "ArrowDown", "End"]) await page.keyboard.press(key);
+  // Let a pending page turn settle before verifying the opt-in boundary.
+  await page.waitForTimeout(350);
+}
+
+test("reading past the end of the résumé never opens Personal", async ({ page }) => {
+  await page.goto("/");
+  await scrollPastEnd(page);
+  await expect(page).toHaveURL("/");
+  const explore = page.getByRole("link", { name: "Explore my interests" });
+  await expect(explore).toBeInViewport();
+  await explore.click();
+  await expect(page).toHaveURL("/explore/");
+  await expect(page.locator(".index")).toHaveAttribute("data-view", "grid");
+  await expect(page.locator(".entry")).toHaveCount(6);
+});
+
+test("reading past the last article never opens the résumé", async ({ page }) => {
+  await page.goto("/other-interests/");
+  await scrollPastEnd(page);
+  await expect(page).toHaveURL("/other-interests/");
+  const back = page.locator("main footer a[href^='/explore/']").last();
+  await expect(back).toBeInViewport();
+  await back.click();
+  await expect(page.locator(".index")).toHaveAttribute("data-view", "grid");
+});
+
 test("light trackpad strokes work over text, whitespace and artwork before the hard edge", async ({
   page,
 }) => {
@@ -162,7 +194,7 @@ test("a fresh scroll turns one page and Back restores the end of the article", a
 
 test("only the tail of a scroll turn is suppressed on the incoming page", async ({ page }) => {
   await page.addInitScript(() => {
-    if (location.pathname !== "/deep-learning/") return;
+    if (!["/deep-learning/", "/other-interests/"].includes(location.pathname)) return;
     // Send the end of one stroke and the start of the next as soon as the
     // page can receive them, before Playwright waits for a complete load.
     document.addEventListener("DOMContentLoaded", () => {
@@ -175,21 +207,27 @@ test("only the tail of a scroll turn is suppressed on the incoming page", async 
       document.documentElement.dataset.blocked = [send(true), send(false)].join(",");
     });
   });
-  await page.goto("/mathematics/");
-  await reachEnd(page);
-  for (const delta of [6, 8, 10, 8, 6]) await page.mouse.wheel(0, delta);
-  await expect(page).toHaveURL("/deep-learning/");
-  await expect(page.locator("html")).toHaveAttribute("data-blocked", "true,false");
-  await page.goBack();
-  await page.locator('a[rel="next"]').click();
-  await expect(page).toHaveURL("/deep-learning/");
-  await expect(page.locator("html")).toHaveAttribute("data-blocked", "false,false");
+  // The final article has no next link of its own but still receives incoming turns.
+  for (const [from, to] of [
+    ["/mathematics/", "/deep-learning/"],
+    ["/rock-music/", "/other-interests/"],
+  ]) {
+    await page.goto(from);
+    await reachEnd(page);
+    for (const delta of [6, 8, 10, 8, 6]) await page.mouse.wheel(0, delta);
+    await expect(page).toHaveURL(to);
+    await expect(page.locator("html")).toHaveAttribute("data-blocked", "true,false");
+    await page.goBack();
+    await page.locator('a[rel="next"]').click();
+    await expect(page).toHaveURL(to);
+    await expect(page.locator("html")).toHaveAttribute("data-blocked", "false,false");
+  }
 });
 
 test("momentum, zoom, horizontal gestures, reversal and text selection cannot turn the page", async ({
   page,
 }) => {
-  await page.goto("/about-me/");
+  await page.goto("/deep-learning/");
   await reachEnd(page);
   await page.waitForTimeout(190);
   const pulls = await page.evaluate(() => {
@@ -207,7 +245,7 @@ test("momentum, zoom, horizontal gestures, reversal and text selection cannot tu
   expect(pulls).toEqual([true, false, false, false, false, false, false, false]);
   await page.keyboard.press("PageDown");
   await page.waitForTimeout(200);
-  await expect(page).toHaveURL("/about-me/");
+  await expect(page).toHaveURL("/deep-learning/");
   await page.evaluate(() => getSelection()?.removeAllRanges());
   await page.mouse.wheel(0, 16);
   await expect(page.locator(".next")).toHaveAttribute("data-pulling", "");
@@ -215,12 +253,10 @@ test("momentum, zoom, horizontal gestures, reversal and text selection cannot tu
   await expect(page.locator(".next")).not.toHaveAttribute("data-pulling", "");
 });
 
-test("reading by keyboard follows the article order and wraps around with reduced motion", async ({
-  page,
-}) => {
+test("reading by keyboard follows the article order with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [source, key, destination] of [
-    ["/other-interests/", "PageDown", "/about-me/"],
+    ["/rock-music/", "PageDown", "/other-interests/"],
     ["/quantitative-research/", "Space", "/video-games/"],
   ]) {
     await page.goto(source);
