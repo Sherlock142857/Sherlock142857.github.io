@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" style="background:#e8e5dc">
+  <rect width="1200" height="1200" fill="#e8e5dc"/>
+  <defs>
+    <ellipse id="orbit" rx="130" ry="270"/>
+    <g id="petal">
+      <use href="#orbit" transform="rotate(0) translate(0 -250)"/>
+      <use href="#orbit" transform="rotate(3.462) translate(0 -245.42)"/>
+      <use href="#orbit" transform="rotate(6.923) translate(0 -232.72)"/>
+      <use href="#orbit" transform="rotate(10.385) translate(0 -214.82)"/>
+      <use href="#orbit" transform="rotate(13.846) translate(0 -195.82)"/>
+      <use href="#orbit" transform="rotate(17.308) translate(0 -180.06)"/>
+      <use href="#orbit" transform="rotate(20.769) translate(0 -171.16)"/>
+      <use href="#orbit" transform="rotate(24.231) translate(0 -171.16)"/>
+      <use href="#orbit" transform="rotate(27.692) translate(0 -180.06)"/>
+      <use href="#orbit" transform="rotate(31.154) translate(0 -195.82)"/>
+      <use href="#orbit" transform="rotate(34.615) translate(0 -214.82)"/>
+      <use href="#orbit" transform="rotate(38.077) translate(0 -232.72)"/>
+      <use href="#orbit" transform="rotate(41.538) translate(0 -245.42)"/>
+    </g>
+  </defs>
+  <g transform="translate(600 600) scale(.96)" fill="none" stroke="#1c1b19" stroke-width="3.8">
+    <use href="#petal" transform="rotate(0)"/>
+    <use href="#petal" transform="rotate(45)"/>
+    <use href="#petal" transform="rotate(90)"/>
+    <use href="#petal" transform="rotate(135)"/>
+    <use href="#petal" transform="rotate(180)"/>
+    <use href="#petal" transform="rotate(225)"/>
+    <use href="#petal" transform="rotate(270)"/>
+    <use href="#petal" transform="rotate(315)"/>
+    <circle r="64" fill="#f44716" stroke="none"/>
+  </g>
+</svg>

@@ -139,7 +139,7 @@ test("the footer thumbnail bridges a slow full-width cover without moving the te
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
   });
-  await page.goto("/deep-learning/");
+  await page.goto("/other-interests/");
   const next = page.locator(".next");
   await next.scrollIntoViewIfNeeded();
   const thumbnail = await next.locator("img").evaluate(async (image: HTMLImageElement) => {

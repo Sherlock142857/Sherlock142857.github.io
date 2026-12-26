@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" style="background:#e8d999">
+  <defs>
+    <pattern id="stripe" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="11" height="11" fill="#f7f6f2"/>
+      <path d="M0 5.5H11" stroke="#1c1b19" stroke-width="4.4"/>
+    </pattern>
+    <pattern id="shading" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(13)">
+      <rect width="11" height="11" fill="#f7f6f2"/>
+      <path d="M0 5.5H11" stroke="#1c1b19" stroke-width="4.4"/>
+    </pattern>
+    <g id="step" stroke="#1c1b19" stroke-width="2">
+      <path d="M0 0l264 85v-29l-264-85Z" fill="url(#stripe)"/>
+      <path d="M0-29l264 85 52-17-264-85Z" fill="#f7f6f2"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#e8d999"/>
+  <g transform="translate(-25 49)">
+    <g fill="#1c1b19">
+      <path d="M432 973l31 10 52-17 31 10 52-17 31 10 52-17 31 10 52-17 31 10 52-17 31 10 52-17 31 10 52-17 31 10 52-17-248-92Z"/>
+      <path d="M432 973l416-136v-232l-416 136Z"/>
+    </g>
+    <use href="#step" x="532" y="566"/>
+    <use href="#step" x="480" y="612"/>
+    <use href="#step" x="428" y="658"/>
+    <use href="#step" x="376" y="704"/>
+    <use href="#step" x="324" y="750"/>
+    <use href="#step" x="272" y="796"/>
+    <use href="#step" x="220" y="842"/>
+    <use href="#step" x="168" y="888"/>
+  </g>
+
+  <g transform="translate(350 369) scale(.91) rotate(32)" stroke="#1c1b19" stroke-width="2">
+    <path d="M0-278h46a166 278 0 0 1 0 556H0Z" fill="#1c1b19"/>
+    <ellipse rx="166" ry="278" fill="#f7f6f2"/>
+    <ellipse rx="122.84" ry="205.72" fill="url(#shading)"/>
+    <path d="M23-202.08A122.84 205.72 0 0 0 23 202.08A122.84 205.72 0 0 0 23-202.08Z" fill="#e8d999"/>
+  </g>
+
+  <g transform="translate(828 383) rotate(39)" fill="#1c1b19">
+    <circle r="168" fill="#f45424"/>
+    <path d="M0 -168A20.2 168 0 0 1 0 168A21 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A27.9 168 0 0 1 0 168A28.8 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A35.7 168 0 0 1 0 168A36.7 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A43.5 168 0 0 1 0 168A44.5 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A51.3 168 0 0 1 0 168A52.5 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A59.1 168 0 0 1 0 168A60.4 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A66.8 168 0 0 1 0 168A68.4 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A74.6 168 0 0 1 0 168A76.4 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A82.4 168 0 0 1 0 168A84.5 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A90.2 168 0 0 1 0 168A92.6 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A98 168 0 0 1 0 168A100.8 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A105.8 168 0 0 1 0 168A109 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A113.5 168 0 0 1 0 168A117.2 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A121.3 168 0 0 1 0 168A125.4 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A129.1 168 0 0 1 0 168A133.8 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A136.9 168 0 0 1 0 168A142.1 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A144.7 168 0 0 1 0 168A150.5 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A152.4 168 0 0 1 0 168A158.9 168 0 0 0 0 -168Z"/>
+    <path d="M0 -168A160.2 168 0 0 1 0 168A167.4 168 0 0 0 0 -168Z"/>
+  </g>
+</svg>

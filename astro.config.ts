@@ -6,6 +6,8 @@ export default defineConfig({
   site: url.origin,
   base: url.pathname,
   trailingSlash: "always",
+  // Only repository-owned SVGs are rasterized, for static JPEG sharing cards.
+  image: { dangerouslyProcessSVG: true },
   devToolbar: { enabled: false },
   vite: {
     build: {

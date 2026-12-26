@@ -34,7 +34,7 @@ Edit `site.email` once for the selectable address, copy button and mail link.
 ### Add an article
 
 1. Copy [about-me.ts](src/config/entries/about-me.ts) to a new file in the same directory. Rename the exported constant and give the entry a unique lowercase, hyphenated ID such as `research-notes`. Keep published IDs stable so existing links keep working.
-2. Import an original image from `src/assets/fields/`. Describe it in `cover.alt`. Use `fit: "contain"` for diagrams, posters, and other work that should keep its edges. Photographs fill the frame by default.
+2. Follow the [cover design guide](docs/covers.md) for new artwork. Import the SVG from `src/assets/covers/` and describe the composition in `cover.alt`. Photographs fill the frame by default. Use `fit: "contain"` for raster illustrations that need to keep their edges.
 3. Set the title, short subtitle and sections. Every section can have a heading, paragraphs, a quote, links or a gallery. Headings populate the reading menu. See [video-games.ts](src/config/entries/video-games.ts) for a mixed layout. To add a project to an existing essay, append a section with a heading, paragraphs and optional `links: [{ label, href }]`.
 4. Add the entry to `entries` in [index.ts](src/config/index.ts). Its position sets its number and reading order. The build rejects duplicate IDs, invalid slugs and entries without content.
 5. Run `npm run format`, `npm run check` and `npm test`. Check the longest title on a narrow screen. Update content-specific test cases when renaming or removing an article referenced by a test.
@@ -43,7 +43,7 @@ Edit `site.email` once for the selectable address, copy button and mail link.
 
 Keep the full-resolution sources in Git. [Photo.astro](src/components/Photo.astro) uses Astro and Sharp to produce responsive WebP images and JPEG fallbacks at build time. Covers are capped at 1440 pixels wide and gallery images at 1920. Smaller originals keep their native limit. The browser chooses a width using the layout and screen density. The opening cover has high fetch priority. Hidden previews and offscreen gallery images load on demand.
 
-Optional SVG covers keep their original vector format. Their own backgrounds fill the available space while the drawing stays inside the viewBox. Social previews use the opening photograph for these pages.
+The index, article and next article preview share one SVG per illustrated entry. The build also renders each cover as a JPEG for social previews. Only use trusted, local SVG sources. The opening photograph and previous covers remain in [fields/](src/assets/fields/).
 
 The Latin variable Inter font is served locally and preloaded by [Page.astro](src/layouts/Page.astro). When replacing it, update the preload, the font face in [base.css](src/styles/base.css), the family in [theme.css](src/config/theme.css) and the [font license](public/inter-license.txt). Static files under `public/` are copied unchanged. Astro fingerprints generated images, styles, scripts and fonts for cache reuse. The hosting provider sets HTTP cache lifetimes.
 

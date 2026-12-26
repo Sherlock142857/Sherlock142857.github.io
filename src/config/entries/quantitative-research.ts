@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/quantitative-research.jpg";
+import cover from "../../assets/covers/quantitative-research.svg";
 
 export const quantitativeResearch: Entry = {
   id: "quantitative-research",
@@ -7,7 +7,7 @@ export const quantitativeResearch: Entry = {
   subtitle: "Turning ideas into testable signals.",
   cover: {
     src: cover,
-    alt: "A man studying charts drawn on a wall.",
+    alt: "A vermilion signal weaves through mountain ridges of white traces on charcoal.",
   },
   sections: [
     {

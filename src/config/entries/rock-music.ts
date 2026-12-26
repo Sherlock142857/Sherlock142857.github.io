@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/rock-music.png";
+import cover from "../../assets/covers/rock-music.svg";
 import wishyouwerehere from "../../assets/detail/wishyouwerehere.jpg";
 import okcomputer from "../../assets/detail/okcomputer.jpg";
 import thewall from "../../assets/detail/thewall.jpg";
@@ -11,8 +11,7 @@ export const rockMusic: Entry = {
   subtitle: "Attitude, atmosphere, and a unique way of seeing the world.",
   cover: {
     src: cover,
-    fit: "contain",
-    alt: "Two men shaking hands on a film lot, one of them on fire.",
+    alt: "A black vinyl record with a striped vermilion label on a blue-grey sleeve.",
   },
   sections: [
     {

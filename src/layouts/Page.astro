@@ -19,8 +19,7 @@ const title = entry
     : `${site.name} — ${labels.index}`;
 const description = entry?.subtitle ?? site.description;
 const url = new URL(Astro.url.pathname, Astro.site);
-// Use the landscape photo when a page's vector cover needs a JPEG for sharing.
-const cover = entry && entry.cover.src.format !== "svg" ? entry.cover : entries[0].cover;
+const cover = entry?.cover ?? entries[0].cover;
 const image = await getImage({
   src: cover.src,
   width: Math.min(cover.src.width, 960),

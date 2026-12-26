@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" style="background:#c9d7db">
+  <defs>
+    <g id="grooves" fill="none">
+      <circle r="204"/><circle r="211"/><circle r="218"/><circle r="225"/>
+      <circle r="232"/><circle r="239"/><circle r="246"/><circle r="253"/>
+      <circle r="260"/><circle r="267"/><circle r="274"/><circle r="281"/>
+      <circle r="288"/><circle r="295"/><circle r="302"/>
+      <circle r="318"/><circle r="325"/><circle r="332"/><circle r="339"/>
+      <circle r="346"/><circle r="353"/><circle r="360"/><circle r="367"/>
+      <circle r="374"/><circle r="381"/><circle r="388"/><circle r="395"/>
+      <circle r="402"/><circle r="409"/><circle r="416"/>
+      <circle r="432"/><circle r="439"/><circle r="446"/><circle r="453"/>
+      <circle r="460"/><circle r="467"/><circle r="474"/><circle r="481"/>
+      <circle r="488"/><circle r="495"/><circle r="502"/><circle r="509"/>
+      <circle r="516"/><circle r="523"/><circle r="530"/>
+      <circle r="546"/><circle r="553"/><circle r="560"/><circle r="567"/>
+      <circle r="574"/><circle r="581"/><circle r="588"/><circle r="595"/>
+      <circle r="602"/><circle r="609"/><circle r="616"/><circle r="623"/>
+    </g>
+    <clipPath id="shine">
+      <path d="M-118-700H110L-110 700H118Z"/>
+    </clipPath>
+    <clipPath id="light">
+      <path d="M-320-700H262L-262 700H320Z"/>
+    </clipPath>
+    <g id="star">
+      <path d="M0-33V33M-33 0H33M-23-23L23 23M-23 23L23-23"/>
+    </g>
+    <clipPath id="label"><circle r="171"/></clipPath>
+  </defs>
+  <rect width="1200" height="1200" fill="#c9d7db"/>
+  <g transform="translate(756 756) rotate(-32)">
+    <circle r="640" fill="#1c1b19"/>
+    <circle r="634" fill="none" stroke="#565752" stroke-width="2"/>
+    <use href="#grooves" stroke="#60615d" stroke-width="2.5"/>
+    <use href="#grooves" stroke="#969a98" stroke-width="2.8" clip-path="url(#light)"/>
+    <use href="#grooves" stroke="#c9d7db" stroke-width="3.2" clip-path="url(#shine)"/>
+    <circle r="187" stroke="#676865" stroke-width="2.8" fill="none"/>
+    <g clip-path="url(#label)">
+      <circle r="171" fill="#f45424"/>
+      <g stroke="#1c1b19" stroke-width="6" transform="translate(0 -90)">
+        <use href="#star"/>
+        <use href="#star" transform="rotate(22.5)"/>
+      </g>
+      <path stroke="#1c1b19" stroke-width="6" d="M-170 48H170M-170 61H170M-170 74H170M-170 87H170M-170 100H170M-170 113H170M-170 126H170M-170 139H170M-170 152H170M-170 165H170"/>
+      <circle r="10" fill="#c9d7db" stroke="#1c1b19" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

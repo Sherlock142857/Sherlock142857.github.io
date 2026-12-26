@@ -80,6 +80,15 @@ test("grid, deep links, next entry, and return to the right cover", async ({ pag
   await page.goto("/");
   await page.getByRole("button", { name: "Grid" }).click();
   await expect(page.locator(".viewer")).toBeHidden();
+  const covers = page.locator(".thumb img");
+  await expect(covers).toHaveCount(await page.locator(".entry").count());
+  await expect
+    .poll(() =>
+      covers.evaluateAll((images: HTMLImageElement[]) =>
+        images.every((image) => image.naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
   await page.locator('[data-id="video-games"]').click();
   await expect(page.locator("h1")).toHaveText("Video Games");
   const next = await page.locator(".next").getAttribute("href");
@@ -191,24 +200,22 @@ test("a late image cannot overwrite a newer selection", async ({ page }) => {
     resume = resolve;
   });
   await page.goto("/?entry=about-me");
-  const second = page.locator('[data-panel="mathematics"]');
-  const source = await second.locator("source").getAttribute("srcset");
+  const second = page.locator('[data-panel="mathematics"] img');
+  const source = await second.evaluate((image: HTMLImageElement) => image.src);
   const expected = await page.locator('[data-panel="deep-learning"] img').getAttribute("alt");
-  await page.route(
-    (url) => source!.includes(url.pathname),
-    async (route) => {
-      await release;
-      await route.continue();
-    },
-  );
+  await page.route(source, async (route) => {
+    await release;
+    await route.continue();
+  });
   const next = page.getByRole("button", { name: "Next entry" });
   await next.click();
   await expect(page.locator('[data-id="mathematics"]')).toHaveAttribute("data-selected", "");
+  await expect(second).toHaveJSProperty("complete", false);
   await next.click();
   const visible = page.locator(".frame:not([hidden]):not(.exiting) img");
   await expect(visible).toHaveAttribute("alt", expected!);
   resume();
-  await expect(second.locator("img")).toHaveJSProperty("complete", true);
+  await expect(second).toHaveJSProperty("complete", true);
   await expect(visible).toHaveAttribute("alt", expected!);
   await expect(page.locator(".frame:visible")).toHaveCount(1);
 });

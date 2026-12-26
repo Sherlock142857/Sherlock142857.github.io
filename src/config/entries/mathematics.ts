@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/mathematics.jpg";
+import cover from "../../assets/covers/mathematics.svg";
 
 export const mathematics: Entry = {
   id: "mathematics",
@@ -7,8 +7,7 @@ export const mathematics: Entry = {
   subtitle: "The language of the universe.",
   cover: {
     src: cover,
-    fit: "contain",
-    alt: "A spiral traced inside a sequence of nested squares.",
+    alt: "Eight petals traced by overlapping black ellipses around a vermilion center.",
   },
   sections: [
     {

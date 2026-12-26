@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/video-games.jpg";
+import cover from "../../assets/covers/video-games.svg";
 import er from "../../assets/detail/er.jpg";
 import ds3 from "../../assets/detail/ds3.jpg";
 import ds from "../../assets/detail/ds.jpg";
@@ -13,7 +13,7 @@ export const videoGames: Entry = {
   subtitle: "Interactive systems, emergent complexity.",
   cover: {
     src: cover,
-    alt: "A pixel dinosaur against a pale background.",
+    alt: "A lone explorer stands on an endless staircase above floating arches.",
   },
   sections: [
     {

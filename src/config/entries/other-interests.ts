@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/other-interests.png";
+import cover from "../../assets/covers/other-interests.svg";
 
 export const otherInterests: Entry = {
   id: "other-interests",
@@ -7,8 +7,7 @@ export const otherInterests: Entry = {
   subtitle: "A collection of pursuits outside the main tracks.",
   cover: {
     src: cover,
-    fit: "contain",
-    alt: "A sketch of Sisyphus pushing a boulder uphill.",
+    alt: "A tilted ring and a vermilion sphere float above stairs casting a zigzag shadow.",
   },
   sections: [
     {

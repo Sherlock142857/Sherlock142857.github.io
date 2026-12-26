@@ -1,5 +1,5 @@
 import type { Entry } from "../types";
-import cover from "../../assets/fields/deep-learning.jpg";
+import cover from "../../assets/covers/deep-learning.svg";
 
 export const deepLearning: Entry = {
   id: "deep-learning",
@@ -7,8 +7,7 @@ export const deepLearning: Entry = {
   subtitle: "Learning the underlying structure of data.",
   cover: {
     src: cover,
-    fit: "contain",
-    alt: "A human profile constructed from polygonal wireframes.",
+    alt: "Scattered white dots converge into a folded ring on a cobalt blue field.",
   },
   sections: [
     {
