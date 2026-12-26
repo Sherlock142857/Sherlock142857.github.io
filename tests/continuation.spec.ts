@@ -90,13 +90,27 @@ test.describe("high-density trackpads", () => {
   }) => {
     await page.goto("/mathematics/");
     await positionNearEnd(page, 150);
-    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4);
-    const next = page.locator(".next");
-    await expect
-      .poll(() => next.evaluate((el) => Number(el.style.getPropertyValue("--progress"))))
-      .toBeCloseTo(20 / 36, 1);
-    await page.mouse.wheel(0, 8);
-    await page.mouse.wheel(0, 8);
+    // Read the ring on the fifth wheel event. Polling from the test runner
+    // in the middle of the stroke can outlast the 300 ms release timer.
+    const midpoint = page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const next = document.querySelector<HTMLElement>(".next")!;
+          let samples = 0;
+          function sample() {
+            if (++samples !== 5) return;
+            window.removeEventListener("wheel", sample);
+            resolve(Number(next.style.getPropertyValue("--progress")));
+          }
+          window.addEventListener("wheel", sample, { passive: true });
+        }),
+    );
+    for (const delta of [4, 4, 4, 4, 4, 8, 8]) {
+      // Give native scrolling a paint between samples, including at high DPI.
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+      await page.mouse.wheel(0, delta);
+    }
+    expect(await midpoint).toBeCloseTo(20 / 36, 1);
     await expect(page).toHaveURL("/deep-learning/");
 
     await page.goto("/mathematics/");
