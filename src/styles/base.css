@@ -153,3 +153,7 @@ picture img.illustration {
   object-fit: contain;
   background: white;
 }
+/* Let the SVG viewBox center its drawing while its background fills the plate. */
+picture img.vector {
+  object-fit: fill;
+}

@@ -7,13 +7,17 @@ export const site = {
   school: "Fudan University",
   location: "Shanghai, China",
   timeZone: "Asia/Shanghai",
-  contact: { label: "Contact", href: "mailto:xuanzening@126.com" } satisfies Link,
+  email: "xuanzening@126.com",
   socials: [] as Link[],
   description:
     "Zening Xuan’s personal index of mathematics, deep learning, quantitative research, video games, rock music, and other interests.",
 };
 
 export const labels = {
+  contact: "Contact",
+  copyEmail: "Copy email address",
+  copied: "Copied",
+  copyFallback: "Email selected. Use Copy.",
   index: "Personal Index",
   figure: "Fig.",
   preview: "Entry preview",
@@ -34,10 +38,14 @@ export const labels = {
   skip: "Skip to content",
   explore: "Scroll to explore",
   nextArticle: "Up next",
+  continueScroll: "Scroll to continue",
+  continueSwipe: "Swipe up to continue",
+  continueRelease: "Release to continue",
   notFound: "Page not found",
 };
 
 export const features = {
+  scrollToNext: true,
   motion: true,
   wheel: true,
   swipe: true,

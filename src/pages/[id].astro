@@ -4,6 +4,7 @@ import Photo from "../components/Photo.astro";
 import Arrow from "../components/Arrow.astro";
 import Lightbox from "../components/Lightbox.astro";
 import Gallery from "../components/Gallery.astro";
+import NextEntry from "../components/NextEntry.astro";
 import { entries, entryPath, base, labels, formatNumber } from "../config";
 import "../styles/article.css";
 
@@ -15,7 +16,8 @@ interface Props {
 }
 const { index } = Astro.props;
 const entry = entries[index];
-const next = entries[(index + 1) % entries.length];
+const previous = entries.at(index - 1)!;
+const nextIndex = (index + 1) % entries.length;
 const back = `${base}?entry=${entry.id}`;
 const sections = entry.sections.map((section, i) => ({ ...section, anchor: `part-${i + 1}` }));
 const headings = sections.filter((s) => s.heading);
@@ -35,7 +37,7 @@ const headings = sections.filter((s) => s.heading);
     <article>
       <header class="lead">
         <div>
-          <h1>{entry.title}</h1>
+          <h1 style={`view-transition-name:title-${entry.id}`}>{entry.title}</h1>
           <p>{entry.subtitle}</p>
         </div>
         <div class="cover" style={`view-transition-name:cover-${entry.id}`}>
@@ -90,11 +92,12 @@ const headings = sections.filter((s) => s.heading);
     </article>
     <footer class="end">
       {entries.length > 1 && (
-        <a class="next" href={entryPath(next.id)}>
-          <span class="mono">{labels.next}</span>
-          <span>{next.title}</span>
-          <Arrow />
-        </a>
+        <NextEntry
+          entry={entries[nextIndex]}
+          previous={entryPath(previous.id)}
+          number={nextIndex + 1}
+          count={entries.length}
+        />
       )}
       <div class="article-tools">
         <a href={back} class="back">

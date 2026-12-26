@@ -19,7 +19,8 @@ const title = entry
     : `${site.name} — ${labels.index}`;
 const description = entry?.subtitle ?? site.description;
 const url = new URL(Astro.url.pathname, Astro.site);
-const cover = (entry ?? entries[0]).cover;
+// Use the landscape photo when a page's vector cover needs a JPEG for sharing.
+const cover = entry && entry.cover.src.format !== "svg" ? entry.cover : entries[0].cover;
 const image = await getImage({
   src: cover.src,
   width: Math.min(cover.src.width, 960),
@@ -43,16 +44,22 @@ const image = await getImage({
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
-    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={entry ? "article" : "website"} />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={new URL(image.src, Astro.site)} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {missing ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content={entry ? "article" : "website"} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={new URL(image.src, Astro.site)} />
+        <meta property="og:image:alt" content={cover.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href={base + "mark.svg"} />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
-    <meta property="og:image:alt" content={cover.alt} />
   </head>
   <body id="top">
     <a class="skip" href="#content">
@@ -60,6 +67,15 @@ const image = await getImage({
     </a>
     <Header />
     <slot />
+    <script>
+      // Firefox can reject the outgoing transition's ready promise once the
+      // document is hidden. The incoming page owns the visible animation.
+      window.addEventListener("pageswap", ({ viewTransition }) => {
+        void viewTransition?.ready.catch((error: DOMException) => {
+          if (!document.hidden || error.name !== "InvalidStateError") throw error;
+        });
+      });
+    </script>
     {site.socials.length > 0 && (
       <nav class="socials" aria-label={labels.socials}>
         {site.socials.map((link) => (

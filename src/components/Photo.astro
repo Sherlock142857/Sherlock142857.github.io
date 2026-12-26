@@ -19,17 +19,30 @@ const width = Math.min(art.src.width, gallery ? 1920 : 1440);
 const widths = [...[384, 640, 960, 1280].filter((value) => value < width), width];
 ---
 
-<Picture
-  class={art.fit === "contain" ? "illustration" : undefined}
-  src={art.src}
-  width={width}
-  widths={widths}
-  sizes={sizes}
-  formats={["webp"]}
-  fallbackFormat="jpg"
-  quality={84}
-  alt={decorative ? "" : art.alt}
-  loading={priority ? "eager" : "lazy"}
-  fetchpriority={priority ? "high" : "auto"}
-  decoding="async"
-/>
+{art.src.format === "svg" ? (
+  <picture>
+    <img
+      class="vector"
+      src={art.src.src}
+      alt={decorative ? "" : art.alt}
+      width={art.src.width}
+      height={art.src.height}
+      loading={priority ? "eager" : "lazy"}
+    />
+  </picture>
+) : (
+  <Picture
+    class={art.fit === "contain" ? "illustration" : undefined}
+    src={art.src}
+    width={width}
+    widths={widths}
+    sizes={sizes}
+    formats={["webp"]}
+    fallbackFormat="jpg"
+    quality={84}
+    alt={decorative ? "" : art.alt}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+    decoding="async"
+  />
+)}

@@ -61,6 +61,12 @@
 .entries {
   display: grid;
 }
+@media (min-width: 761px) and (min-aspect-ratio: 9/10) and (min-height: 521px) {
+  [data-view="list"] .entry {
+    width: fit-content;
+    max-width: 100%;
+  }
+}
 .entry {
   display: flex;
   align-items: center;
@@ -75,6 +81,24 @@
 }
 .title {
   overflow-wrap: anywhere;
+}
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  /* A font's line box can extend into the gap above and below the letters.
+     Only the inset word area previews. The surrounding link stays clickable. */
+  [data-view="list"] .word {
+    display: inline-block;
+    max-width: 100%;
+    position: relative;
+    pointer-events: none;
+  }
+  [data-view="list"] .word::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin-block: auto;
+    height: 0.88em;
+    pointer-events: auto;
+  }
 }
 .ordinal {
   align-self: center;
@@ -113,22 +137,32 @@
   grid-template-rows: 1fr auto;
   min-width: 0;
 }
-.plate {
-  view-transition-name: var(--cover);
+.stage {
+  display: grid;
   position: relative;
   isolation: isolate;
   min-height: min(34vw, 53vh);
-  background: var(--matte);
   touch-action: pan-y pinch-zoom;
-  display: block;
-  overflow: hidden;
 }
 .frame {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--paper);
+}
+.plate {
+  view-transition-name: var(--cover);
+  display: block;
+  position: relative;
+  background: var(--matte);
+  overflow: hidden;
+  min-height: 9rem;
+  touch-action: pan-y pinch-zoom;
+}
+.plate picture {
   position: absolute;
   inset: 0;
-  display: block;
-  overflow: hidden;
-  background: var(--matte);
 }
 .plate img,
 .thumb img {
@@ -147,6 +181,8 @@
 .frame.exiting {
   z-index: -1;
   pointer-events: none;
+}
+.frame.exiting .plate {
   view-transition-name: none;
 }
 @keyframes caption-in {
@@ -286,13 +322,16 @@
   .entry {
     line-height: 1.36;
   }
-  .plate {
+  .stage {
     min-height: 48vw;
   }
 }
 @media (min-width: 761px) and (max-aspect-ratio: 9/10) {
   .index {
-    padding-block: 3vh;
+    padding-block: 1.7vh;
+  }
+  .bar {
+    margin-bottom: 2vh;
   }
   [data-view="list"] .spread {
     display: flex;
@@ -304,12 +343,9 @@
   .viewer {
     order: -1;
   }
-  .plate {
+  .stage {
     min-height: 0;
     aspect-ratio: 1.9;
-  }
-  .plate img {
-    object-position: center 68%;
   }
   .caption {
     display: flex;
@@ -366,10 +402,9 @@
   .viewer {
     order: -1;
   }
-  .plate {
+  .stage {
     min-height: 0;
     aspect-ratio: 1.08;
-    max-height: 58vh;
     max-height: 58svh;
     width: 100%;
   }
@@ -391,8 +426,8 @@
     display: none;
   }
   .legend {
-    min-height: 4rem;
-    margin-top: 1rem;
+    min-height: 3.2rem;
+    margin-top: 0.9rem;
   }
   [data-view="list"] .entry {
     border-top: 1px solid var(--rule);
@@ -481,9 +516,9 @@
     grid-row: 1;
     align-self: start;
   }
-  .plate {
-    aspect-ratio: 1.25;
+  .stage {
     min-height: 0;
+    aspect-ratio: 1.25;
     max-height: none;
   }
   .legend {

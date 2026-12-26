@@ -3,12 +3,24 @@ export function preview(frames: HTMLElement[]) {
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   let current = frames[0];
   let request = 0;
-  let running: Animation | undefined;
+  let layers = [current];
+
+  function paint(order: HTMLElement[]) {
+    layers = order;
+    for (const frame of frames) {
+      const depth = order.indexOf(frame);
+      frame.hidden = depth < 0;
+      frame.inert = frame !== current;
+      frame.style.zIndex = depth > 0 ? String(depth) : "";
+      frame.classList.toggle("entering", depth > 0);
+      frame.classList.toggle("exiting", depth >= 0 && frame !== current);
+    }
+  }
 
   return async function show(index: number, animate: boolean) {
     const revision = ++request;
     const next = frames[index];
-    if (current === next) return;
+    if (current === next && animate) return;
     const image = next.querySelector("img")!;
     image.loading = "eager";
     if (animate) {
@@ -16,24 +28,29 @@ export function preview(frames: HTMLElement[]) {
       if (revision !== request) return;
     }
 
-    const old = current;
     current = next;
-    for (const frame of frames) {
-      frame.hidden = frame !== next;
-      frame.classList.remove("entering", "exiting");
+    if (!animate || reduced.matches || document.documentElement.dataset.motion === "off")
+      return paint([next]);
+
+    // Keep interrupted covers at their current reveal depth. Going back to
+    // a visible cover unwinds the layers above it without a full-frame flash.
+    const order = layers.includes(next) ? [...layers] : [...layers, next];
+    paint(order);
+    const target = order.indexOf(next);
+    const pending = [];
+    for (const [depth, frame] of order.entries()) {
+      const animation = frame.getAnimations()[0];
+      if (!animation) continue;
+      if (depth < target) {
+        if (animation.playState === "running") animation.pause();
+        continue;
+      }
+      if (depth === target && animation.playbackRate < 0) animation.reverse();
+      else if (depth > target && animation.playbackRate > 0) animation.reverse();
+      else if (animation.playState === "paused") animation.play();
+      pending.push(animation.finished);
     }
-    if (!animate || reduced.matches || document.documentElement.dataset.motion === "off") return;
-    old.hidden = false;
-    old.classList.add("exiting");
-    next.classList.add("entering");
-    const animation = next.getAnimations()[0];
-    running = animation;
-    if (animation) await animation.finished.catch(() => {});
-    if (current === next && running === animation) {
-      running = undefined;
-      if (old.classList.contains("exiting")) old.hidden = true;
-      old.classList.remove("exiting");
-      next.classList.remove("entering");
-    }
+    await Promise.allSettled(pending);
+    if (layers === order) paint([next]);
   };
 }

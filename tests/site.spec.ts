@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
+const activePlate = (page: Page) => page.locator(".frame:not([hidden]):not(.exiting) .plate");
+
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => {
     throw error;
@@ -24,7 +26,15 @@ test("every entry is readable, indexable and linked into a loop", async ({ page 
     .locator(".entry")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
   expect(new Set(paths).size).toBe(paths.length);
-  expect(paths.length).toBeGreaterThan(0);
+  expect(paths).toEqual([
+    "/about-me/",
+    "/mathematics/",
+    "/deep-learning/",
+    "/quantitative-research/",
+    "/video-games/",
+    "/rock-music/",
+    "/other-interests/",
+  ]);
   for (const [index, path] of paths.entries()) {
     const response = await page.goto(path);
     expect(response?.ok()).toBeTruthy();
@@ -55,12 +65,12 @@ test("rapid preview changes, keyboard navigation and history", async ({ page }) 
   await page.keyboard.press("ArrowUp");
   await expect(page.locator(".entry").nth(1)).toHaveAttribute("data-selected", "");
 
-  await expect(page.locator(".plate")).toHaveAttribute("href", targets[1]);
+  await expect(activePlate(page)).toHaveAttribute("href", targets[1]);
   await page.locator(".entry").nth(2).hover();
   await expect(page.locator(".caption:visible")).toHaveAttribute("href", targets[2]);
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".plate")).toHaveAttribute("href", targets[3]);
-  await page.locator(".plate").click();
+  await expect(activePlate(page)).toHaveAttribute("href", targets[3]);
+  await activePlate(page).click();
   await expect(page).toHaveURL(targets[3]);
   await page.goBack();
   await expect(page.locator(".entry[data-selected]")).toHaveAttribute("href", targets[3]);
@@ -103,7 +113,9 @@ test("comfortable widths and a usable short desktop viewport", async ({ page }) 
   await page.goto("/");
   for (const [width, height] of [
     [320, 568],
+    [375, 812],
     [390, 844],
+    [540, 360],
     [640, 360],
     [760, 1024],
     [768, 1024],
@@ -121,8 +133,10 @@ test("comfortable widths and a usable short desktop viewport", async ({ page }) 
         await page.evaluate(() => document.documentElement.scrollHeight),
         String(width),
       ).toBeLessThanOrEqual(height + 1);
-    if (width <= 400)
+    if (width <= 400) {
       expect((await page.locator(".plate:visible").boundingBox())!.y).toBeLessThan(height / 2);
+      expect((await page.locator(".signature").boundingBox())!.height).toBeLessThan(50);
+    }
   }
 });
 
@@ -133,7 +147,7 @@ test("reduced motion and keyboard focus", async ({ page }) => {
   await page.locator(".entry").first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".entry").nth(1)).toBeFocused();
-  await expect(page.locator(".plate")).toHaveAttribute("href", second!);
+  await expect(activePlate(page)).toHaveAttribute("href", second!);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(second!);
@@ -142,8 +156,16 @@ test("reduced motion and keyboard focus", async ({ page }) => {
 test("the static version works without scripts", async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
+  await expect(page.locator(".address")).toBeVisible();
+  await expect(page.locator(".email button")).toBeHidden();
+  await expect(page.locator(".entry")).toHaveCount(7);
   await page.locator('[data-id="about-me"]').click();
   await expect(page.locator("h1")).toHaveText("About Me");
+  const next = page.locator('a[rel="next"]');
+  await expect(next).toHaveAccessibleName(/up next mathematics/i);
+  await expect(next.locator(".cue-scroll")).toBeHidden();
+  await next.click();
+  await expect(page).toHaveURL("/mathematics/");
   await page.locator(".back").first().click();
   await expect(page.locator(".entry").first()).toBeVisible();
   await page.close();
@@ -168,10 +190,10 @@ test("a late image cannot overwrite a newer selection", async ({ page }) => {
   const release = new Promise<void>((resolve) => {
     resume = resolve;
   });
-  await page.goto("/");
-  const second = page.locator(".frame").nth(1);
+  await page.goto("/?entry=about-me");
+  const second = page.locator('[data-panel="mathematics"]');
   const source = await second.locator("source").getAttribute("srcset");
-  const expected = await page.locator(".frame").nth(2).locator("img").getAttribute("alt");
+  const expected = await page.locator('[data-panel="deep-learning"] img').getAttribute("alt");
   await page.route(
     (url) => source!.includes(url.pathname),
     async (route) => {
@@ -181,12 +203,12 @@ test("a late image cannot overwrite a newer selection", async ({ page }) => {
   );
   const next = page.getByRole("button", { name: "Next entry" });
   await next.click();
-  await expect(page.locator(".entry").nth(1)).toHaveAttribute("data-selected", "");
+  await expect(page.locator('[data-id="mathematics"]')).toHaveAttribute("data-selected", "");
   await next.click();
   const visible = page.locator(".frame:not([hidden]):not(.exiting) img");
   await expect(visible).toHaveAttribute("alt", expected!);
   resume();
-  await expect(page.locator(".frame").nth(1).locator("img")).toHaveJSProperty("complete", true);
+  await expect(second.locator("img")).toHaveJSProperty("complete", true);
   await expect(visible).toHaveAttribute("alt", expected!);
   await expect(page.locator(".frame:visible")).toHaveCount(1);
 });
@@ -201,4 +223,114 @@ test("mobile contents jump stays below the reading controls", async ({ page }) =
   await expect(title).toBeInViewport();
   await expect.poll(async () => Math.round((await title.boundingBox())!.y)).toBeLessThan(80);
   expect((await title.boundingBox())!.y).toBeGreaterThan(48);
+});
+
+test("only title words change the preview and selection is immediate", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const deep = page.locator('[data-id="deep-learning"]');
+  const first = (await deep.locator(".word").first().boundingBox())!;
+  const second = (await deep.locator(".word").last().boundingBox())!;
+  const arrow = (await deep.locator(".arrow").boundingBox())!;
+  const ordinal = (await deep.locator(".ordinal").boundingBox())!;
+  const y = first.y + first.height / 2;
+  await page.mouse.move(720, 420);
+  await page.mouse.move(720, 899, { steps: 12 });
+  await page.mouse.move(ordinal.x + 6, 250);
+  await page.mouse.move(ordinal.x + 6, 899, { steps: 18 });
+  await page.mouse.move(arrow.x + arrow.width / 2, arrow.y + arrow.height / 2);
+  await page.mouse.move(first.x + first.width / 2, first.y + 1);
+  await page.mouse.move((first.x + first.width + second.x) / 2, y);
+  await expect(page.locator(".entry[data-selected]")).toHaveAttribute("href", "/about-me/");
+  // Leave immediately. A dwell timer would miss this movement.
+  await page.mouse.move(second.x + second.width / 2, y);
+  await page.mouse.move(720, y);
+  await expect(deep).toHaveAttribute("data-selected", "");
+  await expect(activePlate(page)).toHaveAttribute("href", "/deep-learning/");
+  await page.locator('[data-id="rock-music"] .ordinal').click();
+  await expect(page).toHaveURL("/rock-music/");
+});
+
+test("reversing across titles settles on one interactive preview", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const covers = document.querySelectorAll<HTMLImageElement>(".frame img");
+    await Promise.all(
+      Array.from(covers, (image) => {
+        image.loading = "eager";
+        return image.decode();
+      }),
+    );
+  });
+  for (const id of [
+    "mathematics",
+    "deep-learning",
+    "video-games",
+    "deep-learning",
+    "mathematics",
+    "about-me",
+  ]) {
+    const word = page.locator(`[data-id="${id}"] .word`).first();
+    const rect = (await word.boundingBox())!;
+    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await expect(activePlate(page)).toHaveAttribute("href", `/${id}/`);
+  }
+  await expect(page.locator(".frame:visible")).toHaveCount(1);
+  await expect(page.locator(".frame.entering, .frame.exiting")).toHaveCount(0);
+  await activePlate(page).click();
+  await expect(page).toHaveURL("/about-me/");
+});
+
+test("mobile reload starts with the profile even after returning from Deep Learning", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  await page.goto("/");
+  await expect(activePlate(page)).toHaveAttribute("href", "/about-me/");
+  await page.locator('[data-id="deep-learning"]').tap();
+  await expect(page).toHaveURL("/deep-learning/");
+  await page.goBack();
+  await expect(activePlate(page)).toHaveAttribute("href", "/about-me/");
+  await page.reload();
+  await expect(activePlate(page)).toHaveAttribute("href", "/about-me/");
+
+  await page.goto("/deep-learning/");
+  await page.locator(".back").first().tap();
+  await expect(activePlate(page)).toHaveAttribute("href", "/deep-learning/");
+  await expect(page).toHaveURL("/");
+  await page.reload();
+  await expect(activePlate(page)).toHaveAttribute("href", "/about-me/");
+  await page.close();
+});
+
+test("email is selectable text, copy works and access denial falls back to selection", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const email = page.locator(".address");
+  const value = await email.innerText();
+  await expect(page.locator(".contact")).toHaveAttribute("href", "mailto:" + value);
+  expect(await email.evaluate((node) => node.closest("a, button") === null)).toBe(true);
+  // Keep the machine's clipboard untouched.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  const button = page.getByRole("button", { name: "Copy email address" });
+  await button.click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", value);
+  await expect(page.getByRole("status")).toHaveText("Copied");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await button.click();
+  await expect(page.getByRole("status")).toContainText("selected");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(value);
 });

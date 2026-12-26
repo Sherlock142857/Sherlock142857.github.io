@@ -1,0 +1,245 @@
+---
+import { entryPath, features, formatNumber, labels } from "../config";
+import type { Entry } from "../config/types";
+import Arrow from "./Arrow.astro";
+import Photo from "./Photo.astro";
+
+interface Props {
+  entry: Entry;
+  previous: string;
+  number: number;
+  count: number;
+}
+const { entry, previous, number, count } = Astro.props;
+const thumbnailSizes = "(max-width:760px) 32vw, (max-width:1800px) 23vw, 430px";
+---
+
+<a
+  class="next"
+  href={entryPath(entry.id)}
+  rel="next"
+  data-previous={previous}
+  data-thumbnail-sizes={thumbnailSizes}
+  data-continue={features.scrollToNext}
+  data-wheel={features.wheel}
+  data-swipe={features.swipe}
+  style={`--title-name:title-${entry.id};--cover-name:cover-${entry.id}`}
+>
+  <span class="next-copy">
+    <span class="next-meta mono">
+      {labels.nextArticle}
+      <span aria-hidden="true">
+        {formatNumber(number)} / {formatNumber(count)}
+      </span>
+    </span>
+    <span class="next-title">{entry.title}</span>
+    <span class="cue" aria-hidden="true">
+      <span class="dial">
+        <svg class="ring" viewBox="0 0 48 48" fill="none" stroke-width="1.5">
+          <circle cx="24" cy="24" r="22.5" stroke="var(--rule)" />
+          <circle class="fill" cx="24" cy="24" r="22.5" pathLength="1" stroke="var(--accent)" />
+        </svg>
+        <Arrow direction="down" />
+      </span>
+      <span class="cue-scroll">{labels.continueScroll}</span>
+      <span class="cue-swipe">{labels.continueSwipe}</span>
+      <span class="cue-release">{labels.continueRelease}</span>
+    </span>
+  </span>
+  <span class="next-art">
+    <Photo art={entry.cover} sizes={thumbnailSizes} decorative />
+  </span>
+</a>
+
+<script>
+  import { setupContinuation } from "../scripts/continuation";
+  const next = document.querySelector<HTMLAnchorElement>("a.next");
+  if (next) setupContinuation(next);
+</script>
+
+<style>
+  .next {
+    --progress: 0;
+    --lift: min(4.5vh, 2.75rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: 33% minmax(0, 1fr) 21%;
+    align-items: center;
+    column-gap: 3%;
+    padding-block: clamp(2.25rem, 3.8vw, 5rem);
+    border-block: 1px solid var(--rule);
+    background: var(--paper);
+    transform: translateY(min(0px, var(--remaining, 0px) - var(--progress) * var(--lift)));
+    transition: transform 360ms var(--ease);
+  }
+  .next-copy {
+    display: grid;
+    justify-items: start;
+    gap: clamp(1.25rem, 2vw, 2.75rem);
+  }
+  .next-meta,
+  .cue {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+  }
+  .next-meta::before {
+    content: "";
+    width: 0.76em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .next-meta span {
+    color: var(--secondary);
+  }
+  .next-title {
+    font-size: clamp(2.75rem, 7.4vw, 9rem);
+    font-weight: 505;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    margin-left: -0.045em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .next-art {
+    display: block;
+    aspect-ratio: 1.15;
+    overflow: hidden;
+    background: var(--matte);
+  }
+  .next-art :global(picture),
+  .next-art :global(img) {
+    height: 100%;
+  }
+  .next-art :global(img:not(.illustration, .vector)) {
+    object-fit: cover;
+  }
+  .next-art :global(img) {
+    transition: transform var(--reveal) var(--ease);
+  }
+  .cue {
+    font-size: clamp(0.9375rem, 1.15vw, 1.25rem);
+    font-weight: 480;
+    letter-spacing: -0.025em;
+    color: var(--secondary);
+  }
+  .dial {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: clamp(2.375rem, 3vw, 3.5rem);
+    aspect-ratio: 1;
+    color: var(--ink);
+    font-size: 1.35em;
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    transform: rotate(-90deg);
+  }
+  .fill {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--progress));
+    transition: stroke-dashoffset 340ms var(--ease);
+  }
+  .next[data-pulling],
+  .next[data-pulling] .fill {
+    transition-duration: 85ms;
+  }
+  /* Fine wheel deltas already describe the motion. Only ease large steps. */
+  .next[data-input="wheel"]:not([data-step])[data-pulling],
+  .next[data-input="wheel"]:not([data-step])[data-pulling] .fill {
+    transition-duration: 0ms;
+  }
+  .next[data-pulling] .dial,
+  .next:focus-visible .dial {
+    color: var(--accent);
+  }
+  .next:not([data-input]) .dial {
+    transform: rotate(-90deg);
+  }
+  .cue-scroll,
+  .cue-swipe,
+  .cue-release {
+    display: none;
+  }
+  [data-input="wheel"]:not([data-ready]) .cue-scroll,
+  [data-input="touch"]:not([data-ready]) .cue-swipe,
+  [data-ready] .cue-release {
+    display: inline;
+  }
+  .next[data-turning] {
+    view-transition-name: reading-footer;
+  }
+  .next[data-turning] .next-title {
+    view-transition-name: var(--title-name);
+  }
+  .next[data-turning] .next-art {
+    view-transition-name: var(--cover-name);
+  }
+  @media (min-width: 761px) {
+    /* Keep the cue in view as soon as the title appears. Its left edge
+       follows the article's text column. */
+    .next-copy {
+      grid-column: 1 / 3;
+      grid-template-columns: 44% minmax(0, 1fr);
+      grid-template-columns: subgrid;
+      column-gap: normal;
+      align-items: center;
+    }
+    .cue {
+      grid-area: 1 / 2;
+    }
+    .next-title {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .next {
+      transform: none;
+    }
+  }
+  :global(html[data-motion="off"]) .next {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .next:hover .next-art :global(img) {
+      transform: scale(1.04);
+    }
+    .next:hover .dial {
+      color: var(--accent);
+    }
+    .next:hover :global(.arrow) {
+      transform: translateY(0.14em);
+    }
+  }
+  @media (max-width: 760px) {
+    .next {
+      grid-template-columns: minmax(0, 1fr) 29%;
+      gap: 1rem;
+      padding-block: clamp(1.5rem, 6.6vw, 2.5rem);
+    }
+    .next-copy {
+      gap: 1.1rem;
+      container-type: inline-size;
+    }
+    .next-title {
+      font-size: clamp(1.625rem, 8.5vw, 4rem);
+      font-size: clamp(1.625rem, 14.5cqw, 4rem);
+      line-height: 1.02;
+    }
+    .next-art {
+      aspect-ratio: 1;
+    }
+    .cue {
+      font-size: 0.875rem;
+      gap: 0.5rem;
+    }
+    .dial {
+      width: 2.25rem;
+      font-size: 1.45em;
+    }
+  }
+</style>

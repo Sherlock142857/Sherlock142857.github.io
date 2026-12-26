@@ -41,45 +41,21 @@ import "../styles/index.css";
       </div>
     </div>
     <div class="spread">
-      <nav aria-label={labels.index}>
-        <ol class="entries" role="list">
+      <div class="viewer" aria-label={labels.preview} role="region">
+        <div class="stage">
           {entries.map((entry, i) => (
-            <li>
+            <div class="frame" hidden={i !== 0} data-panel={entry.id}>
               <a
-                class="entry"
+                class="plate"
                 href={entryPath(entry.id)}
-                data-id={entry.id}
-                data-selected={i === 0 ? "true" : undefined}
+                aria-label={entry.title}
                 style={`--cover:cover-${entry.id}`}
               >
-                <div class="thumb">
-                  <Photo
-                    art={entry.cover}
-                    sizes="(max-width:760px) 45vw, (max-width:1050px) 30vw, 23vw"
-                    decorative
-                  />
-                </div>
-                <span class="ordinal mono">{formatNumber(i + 1)}</span>
-                <span class="title">{entry.title}</span>
-                <Arrow />
+                <Photo art={entry.cover} priority={i === 0} />
               </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div class="viewer" aria-label={labels.preview} role="region">
-        <a
-          class="plate"
-          href={entryPath(entries[0].id)}
-          aria-label={entries[0].title}
-          style={`--cover:cover-${entries[0].id}`}
-        >
-          {entries.map((entry, i) => (
-            <div class="frame" hidden={i !== 0}>
-              <Photo art={entry.cover} priority={i === 0} />
             </div>
           ))}
-        </a>
+        </div>
         <div class="legend">
           <div aria-live="polite" aria-atomic="true">
             {entries.map((entry, i) => (
@@ -102,6 +78,40 @@ import "../styles/index.css";
           </div>
         </div>
       </div>
+      <nav aria-label={labels.index}>
+        <ol class="entries" role="list">
+          {entries.map((entry, i) => (
+            <li>
+              <a
+                class="entry"
+                href={entryPath(entry.id)}
+                data-id={entry.id}
+
+                data-selected={i === 0 ? "true" : undefined}
+                style={`--cover:cover-${entry.id}`}
+              >
+                <div class="thumb">
+                  <Photo
+                    art={entry.cover}
+                    sizes="(max-width:760px) 45vw, (max-width:1050px) 30vw, 23vw"
+                    decorative
+                  />
+                </div>
+                <span class="ordinal mono">{formatNumber(i + 1)}</span>
+                <span class="title">
+                  {entry.title.split(" ").map((word, index) => (
+                    <>
+                      {index > 0 && " "}
+                      <span class="word">{word}</span>
+                    </>
+                  ))}
+                </span>
+                <Arrow />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
       {features.wheel && (
         <div class="hint mono">
           <Arrow direction="down" /> {labels.explore}

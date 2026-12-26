@@ -1,6 +1,6 @@
 # Zening Xuan · Personal Index
 
-[The site](https://sherlock142857.github.io/) collects short essays on mathematics, research, games, music, and everyday interests. Astro renders the index and each article as English HTML. The pages work on a static host, including direct links, browser history, and reading with JavaScript disabled.
+[The site](https://sherlock142857.github.io/) brings together seven personal essays on mathematics, research and interests. Astro renders the index and each article as English HTML. The pages work on a static host, including direct links, browser history, and reading with JavaScript disabled.
 
 ## Start locally
 
@@ -23,32 +23,41 @@ Start in [src/config](src/config). Changes to content flow through to the index,
 | ---------------------------------------------------------------------------------------- | --------------------------------- |
 | Name, affiliation, local time zone, email, optional social links, domain and description | [site.ts](src/config/site.ts)     |
 | English labels and switches for the clock, motion, swiping and wheel input               | [site.ts](src/config/site.ts)     |
-| Homepage order, article numbering and the next article                                   | [index.ts](src/config/index.ts)   |
-| Essays, project or experience sections, quotes, captions and links                       | [entries/](src/config/entries)    |
+| Reading order, article numbering and navigation                                          | [index.ts](src/config/index.ts)   |
+| Essays, quotes, captions and links                                                       | [entries/](src/config/entries)    |
 | Content types                                                                            | [types.ts](src/config/types.ts)   |
 | Color, font stacks, type scale, gutters, page width and transition timing                | [theme.css](src/config/theme.css) |
 | Cover and gallery originals                                                              | [src/assets/](src/assets)         |
+
+Edit `site.email` once for the selectable address, copy button and mail link.
 
 ### Add an article
 
 1. Copy [about-me.ts](src/config/entries/about-me.ts) to a new file in the same directory. Rename the exported constant and give the entry a unique lowercase, hyphenated ID such as `research-notes`. Keep published IDs stable so existing links keep working.
 2. Import an original image from `src/assets/fields/`. Describe it in `cover.alt`. Use `fit: "contain"` for diagrams, posters, and other work that should keep its edges. Photographs fill the frame by default.
 3. Set the title, short subtitle and sections. Every section can have a heading, paragraphs, a quote, links or a gallery. Headings populate the reading menu. See [video-games.ts](src/config/entries/video-games.ts) for a mixed layout. To add a project to an existing essay, append a section with a heading, paragraphs and optional `links: [{ label, href }]`.
-4. Import the new constant into [index.ts](src/config/index.ts) and insert it into `entries`. Its position sets its number. The first entry is the initial preview. The build rejects duplicate IDs, invalid slugs and empty section lists.
+4. Add the entry to `entries` in [index.ts](src/config/index.ts). Its position sets its number and reading order. The build rejects duplicate IDs, invalid slugs and entries without content.
 5. Run `npm run format`, `npm run check` and `npm test`. Check the longest title on a narrow screen. Update content-specific test cases when renaming or removing an article referenced by a test.
 
 ### Images and fonts
 
 Keep the full-resolution sources in Git. [Photo.astro](src/components/Photo.astro) uses Astro and Sharp to produce responsive WebP images and JPEG fallbacks at build time. Covers are capped at 1440 pixels wide and gallery images at 1920. Smaller originals keep their native limit. The browser chooses a width using the layout and screen density. The opening cover has high fetch priority. Hidden previews and offscreen gallery images load on demand.
 
+Optional SVG covers keep their original vector format. Their own backgrounds fill the available space while the drawing stays inside the viewBox. Social previews use the opening photograph for these pages.
+
 The Latin variable Inter font is served locally and preloaded by [Page.astro](src/layouts/Page.astro). When replacing it, update the preload, the font face in [base.css](src/styles/base.css), the family in [theme.css](src/config/theme.css) and the [font license](public/inter-license.txt). Static files under `public/` are copied unchanged. Astro fingerprints generated images, styles, scripts and fonts for cache reuse. The hosting provider sets HTTP cache lifetimes.
 
 ## Interaction and layout
 
-- The desktop list previews an entry on hover or focus. Use the arrow keys, the circular controls, or the wheel when the full list fits the viewport. Open an entry with a link or Enter. Grid view shows every cover.
+- Moving the mouse over a title word in the desktop list updates the preview immediately. Moving across numbers, arrows or whitespace keeps the current preview. Keyboard focus also updates it. Use the arrow keys, the circular controls, or the wheel when the full list fits the viewport. Open an entry with a link or Enter. Grid view shows every top-level cover.
+- A fresh visit or reload starts with the profile. Browser history can restore the last view. A return link with `?entry=...` selects its entry once and clears that parameter from the address bar.
+- **Contact** opens a mail client. The plain address is selectable without JavaScript. The copy button uses the clipboard when available and selects the text if the browser blocks copying.
 - Phones put the preview first. Swipe it horizontally or tap the controls. Vertical scrolling and pinch zoom remain native. Portrait tablets use a wide preview and two columns of links.
 - Article navigation follows the current section. On a phone, tap **On this page** to open the chapter list. Enlarge gallery images with the plus button. Use left and right arrows or swipe, then press Escape or use the close button.
-- Motion respects the system setting. Shared image transitions use the browser’s View Transition API where available. Regular links handle navigation in every case. Older `#/field/<id>` links redirect to `/<id>/` with JavaScript enabled.
+- Once the **Up next** title is fully visible, a light two-finger scroll down anywhere on the page continues to the next article. You can keep scrolling slowly or push again as a fling slows down. The ring follows the gesture. A partial pull springs back, and scrolling up or pressing Escape cancels a turn. Scroll inertia alone should leave you on the current article.
+- With a mouse, click **Up next** or scroll once more at the bottom. On a touchscreen, swipe up from the bottom of the article until the ring fills, then release. With focus on the page, Page Down and Space also continue from the bottom. Back restores your reading position.
+- The reading order follows the index. The last item wraps to the first. Set `features.scrollToNext` to `false` in [site.ts](src/config/site.ts) for link-only navigation. The `wheel` and `swipe` switches control the corresponding gestures on the index and in the reader.
+- Motion respects the system setting. Where supported, a browser can prefetch the next document near the footer and move its title and cover into the next page using the View Transition API. The link also works without scripts. Older `#/field/<id>` links redirect to `/<id>/` with JavaScript enabled.
 
 [Pages](src/pages) define routes and the sitemap. [Components](src/components) own reusable markup and localized behavior. [Scripts](src/scripts) handle preview loading and input. [Styles](src/styles) hold shared rules and the two page layouts.
 
@@ -73,7 +82,7 @@ npm run preview
 | `npm run test:browser`                     | Run tests against an existing build on port 4329                      |
 | `npm run test:browser -- --project=webkit` | Run one engine                                                        |
 
-The suite checks navigation, direct URLs, responsive layouts, late images, reduced motion, keyboard and focus behavior, gallery controls, and script-free reading. Chromium also runs axe scans and native touch input tests. Set `PW_CHANNEL` to `chrome` or `msedge` to use an installed browser for the Chromium project. Failure traces go to `test-results/`.
+The suite checks navigation, direct URLs, responsive layouts, late images, reduced motion, keyboard and focus behavior, gallery controls, and script-free reading. [Continuation tests](tests/continuation.spec.ts) cover scroll intent, cancellation, browser history and the reading order. Chromium also runs axe scans and native touch input tests. Set `PW_CHANNEL` to `chrome` or `msedge` to use an installed browser for the Chromium project. Failure traces go to `test-results/`.
 
 Use `npm ci` for a reproducible checkout. Commit `package-lock.json` with intentional dependency changes. The scoped `css-what` override covers SVGO’s selector parser. Revisit it when upgrading SVGO or Astro.
 
